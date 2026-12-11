@@ -39,7 +39,7 @@
 \title{\textbf{An Improved Upper Bound $B \le 121/200$ for the Erd\H{o}s Maximum-Term Constant via Coupled Multi-Jump Duality and Directed Transition-Graph Contraction}}
 
 \author{Llu\'is Eriksson}
-\date{December 10, 2026}
+\date{December 11, 2026}
 
 \begin{document}
 \maketitle
@@ -55,9 +55,9 @@ We prove the strict rational upper bound
 \[
   B \;\le\; \frac{121}{200} \;=\; 0.60500 \qquad \left(\gamma_0 := \frac{200}{121} \approx 1.65289256\right),
 \]
-eliminating $43.0\%$ of the entire remaining open gap. The proof rests on five structural pillars: (i) a complete jump-step trichotomy reducing all non-monotone sequences via $\liminf q_k$ to unilateral $p < q$ boundaries and all monotone unbounded sequences $q_k \to \infty$ to the same boundary caps via reverse-$Q_5$ duality and a pure-Parseval $|w| \le 564/1000$ cap; (ii) uniform-in-phase-invariant $Q_4/Q_5$ algebraic duality over $\T^2$ coupled with an exact resonant remainder $\Delta_{\mathrm{res}}(p,q)$ and exact Pythagorean sectorization (including a direct single-polynomial $\re(b(3))$ bound for tripling transitions); (iii) an exact doubling transition identity ($b(2)=uv$, $b(3)=u^2$, $|b(4)| \le \beta_{(3,2)}|u|^3$) with 4D box-to-disc elimination closing all length-$1$ chains; (iv) a \emph{polynomial two-jump coupled duality} identity $\langle G_{k_0+1},T_1\rangle + \langle G_{k_0},T_2\rangle$ augmented in the hardest doubling--doubling core near $w \approx -1/3$ by a \emph{polar-grouped scale-invariant four-jump coupled duality} over $(G_{k_0-1}, G_{k_0}, G_{k_0+1}, G_{k_0+2})$ that eliminates all four-dimensional $(u,v)$ grids via an exact AM--GM polar unit-vector bound; and (v) a three-stage adaptive directed transition-graph Disc-8 contraction collapsing all chains of length $L \ge 3$ and all infinite chains to zero surviving edges.
+reducing the remaining gap above $0.58508$ by $43.0\%$ relative to $31/50 = 0.62000$ (and by $61.3\%$ relative to Clunie--Hayman's $2/\pi$). The proof is self-contained from Clunie--Hayman's jump-radius framework and rests on five structural pillars: (i) a mutually exclusive jump-step trichotomy reducing all non-monotone sequences via $\liminf q_k$ to unilateral $p < q$ boundaries and all monotone unbounded sequences $q_k \to \infty$ (including mixed-ratio sequences) to the same boundary caps via reverse-$Q_5$ duality and an exact $|w| \le 564/1000$ cap on eventually pure-doubling chains; (ii) uniform-in-phase-invariant $Q_4/Q_5$ algebraic duality over $\T^2$ coupled with an exact resonant remainder $\Delta_{\mathrm{res}}(p,q)$ and exact Pythagorean sectorization (including a direct single-polynomial $\re(b(3))$ bound for tripling transitions); (iii) an exact doubling transition identity ($b(2)=uv$, $b(3)=u^2$, $|b(4)| \le \beta_{(3,2)}|u|^3$) with 4D box-to-disc elimination closing all length-$1$ chains; (iv) a \emph{polynomial two-jump coupled duality} identity $\langle G_{k_0+1},T_1\rangle + \langle G_{k_0},T_2\rangle$ augmented in the hardest doubling--doubling core near $w \approx -1/3$ by a \emph{polar-grouped scale-invariant four-jump coupled duality} over $(G_{k_0-1}, G_{k_0}, G_{k_0+1}, G_{k_0+2})$ that eliminates all four-dimensional $(u,v)$ grids via an exact AM--GM polar unit-vector bound; and (v) a three-stage adaptive directed transition-graph Disc-8 contraction collapsing all chains of length $L \ge 3$ and all infinite chains to zero surviving edges.
 
-Every numerical inequality is certified in exact rational arithmetic ($\Q$) via Machin's formula, outward-rounded integer trigonometric tables ($D = 2^{20}$), AM--GM $L^1$ upper bounds, and piecewise Bernstein positivity, and independently verified by (a) a zero-float Python standard-library verifier (AST-audited $(0,0,0,0)$), (b) an independent $35$-digit \texttt{mpmath.iv} interval verifier, (c) an adversarial mutation suite (\texttt{pytest -W error}, $14$ negative controls), and (d) a choice-free \texttt{Init}-only Lean~4.36.0 kernel formalization (\texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{Classical.choice}, zero \texttt{native\_decide}).
+Every numerical inequality is certified in exact rational arithmetic ($\Q$) via Machin's formula, outward-rounded integer trigonometric tables ($D = 2^{20}$), AM--GM $L^1$ upper bounds, and piecewise Bernstein positivity, and independently verified by (a) a zero-float Python standard-library verifier (AST-audited $(0,0,0,0)$), (b) an independent $35$-digit \texttt{mpmath.iv} interval verifier, (c) an adversarial mutation suite (\texttt{pytest -W error}, $16$ tests including $14$ negative controls), and (d) a standalone choice-free \texttt{Init}-only Lean~4.36.0 kernel formalization (\texttt{-DwarningAsError=true}, $16/16$ audited theorems with zero \texttt{sorry}, zero \texttt{Classical.choice}, and zero \texttt{native\_decide}) verifying the core algebraic inequalities, graph-pruning soundness, and kernel-decided certificate artifacts. All artifacts and green CI logs are archived under MIT license at \url{https://github.com/lluiseriksson/erdos513-maxterm-transition-duality}.
 \end{abstract}
 
 \section{Introduction}
@@ -68,7 +68,7 @@ For a transcendental entire function $f(z) = \sum_{n=0}^{\infty} a_n z^n$, the r
 \]
 (Problem~\#513 in Bloom's Erd\H{o}s Problems~\cite{Erdos513}; Constant~$C_{51}$ in Tao's Optimization Problems~\cite{TaoOpt}).
 
-Clunie and Hayman~\cite{CH1964} proved $1/2 < B \le 2/\pi \approx 0.63662$ using a single-radius Fourier test polynomial at a jump radius. Explicit constructions of structured power series~\cite{CH1964,TaoOpt} yield the best known lower bound $B \ge 0.5850788196744$. In 2026, Tomar~\cite{Tomar2026} improved the upper bound to $B \le 0.63005$, and Uma~\cite{Uma2026} established $B \le 31/50 = 0.62000$ together with a Lean~4 formalization. Table~\ref{tab:history} summarizes the progression.
+Clunie and Hayman~\cite{CH1964} proved $1/2 < B \le 2/\pi \approx 0.63662$ using a single-radius Fourier test polynomial at a jump radius, refining earlier work of Gray and Shah~\cite{GS1963}. Explicit constructions of structured power series~\cite{GS1963,CH1964,TaoOpt} yield the best known lower bound $B \ge 0.5850788196744$. Recent preprints recorded in~\cite{Erdos513,TaoOpt} report improvements to $B \le 0.63005$~\cite{Tomar2026} and $B \le 31/50 = 0.62000$~\cite{Uma2026}. Our proof of $B \le 121/200 = 0.60500$ is completely self-contained from Clunie--Hayman's jump-radius framework and does not rely on any 2026 preprint. Table~\ref{tab:history} summarizes the progression.
 
 \begin{table}[ht]
 \centering
@@ -101,11 +101,11 @@ Assume for contradiction that a transcendental entire function $f(z) = \sum_{n=0
 \begin{equation}\label{eq:contra}
   M(r,f) \;\le\; \gamma_0\,\mu(r,f) \qquad \text{for all } r \ge R_0, \qquad \gamma_0 = \frac{200}{121}.
 \end{equation}
-At each jump radius $r_k \ge R_0$, two Taylor indices $n_k < n_{k+1}$ tie for $\mu(r_k,f)$. Rescaling and rotating yields a periodic function $G_k(\theta) = \sum_{j \in \Z} c_k(j)e^{ij\theta}$ with $c_k(0)=c_k(q_k)=1$ ($q_k := n_{k+1}-n_k$), $|c_k(j)|\le 1$, and $\|G_k\|_{L^\infty(\T)} \le \gamma_0$. By $L^1$--$L^\infty$ duality, every trigonometric polynomial $T(\theta) = \sum_j t_j e^{ij\theta}$ obeys
+At each jump radius $r_k \ge R_0$, two Taylor indices $n_k < n_{k+1}$ tie for $\mu(r_k,f)$. Rescaling and rotating yields a periodic function $G_k(\theta) = \sum_{j \in \Z} c_k(j)e^{ij\theta}$ with $c_k(0)=c_k(q_k)=1$ ($q_k := n_{k+1}-n_k$), $|c_k(j)|\le 1$, and $\|G_k\|_{L^\infty(\T)} \le \gamma_0$. Throughout this paper we adopt the uniform bilinear pairing convention: for any trigonometric polynomial $T(\theta) = \sum_{j \in \Z} t_j e^{ij\theta}$ (or $T(\theta) = \sum_j t(j) e^{ij\theta}$),
 \begin{equation}\label{eq:duality}
-  \re \langle G_k, T \rangle \;:=\; \re \sum_{j \in \Z} c_k(j)\overline{t_j} \;\le\; \gamma_0\,\|T\|_{L^1(\T)}, \qquad \|T\|_{L^1(\T)} := \frac{1}{2\pi}\int_0^{2\pi} |T(\theta)|\,d\theta.
+  \re \langle G_k, T \rangle \;:=\; \re\!\left(\frac{1}{2\pi}\int_0^{2\pi} G_k(\theta)\,T(-\theta)\,d\theta\right) \;=\; \re \sum_{j \in \Z} c_k(j)\,t_j \;\le\; \gamma_0\,\|T\|_{L^1(\T)},
 \end{equation}
-Single-jump duality plateaus near $B \approx 0.620$ because near the real-negative transition ratio $w \approx -5/16$, a length-$2$ chain $1 + e^{i\theta} + w e^{-i\theta} + b_R(2)e^{2i\theta} + \dots$ balances its harmonics unless two adjacent jump radii are coupled directly.
+where $\|T\|_{L^1(\T)} := \frac{1}{2\pi}\int_0^{2\pi} |T(\theta)|\,d\theta = \|T(-\cdot)\|_{L^1(\T)}$. Single-jump duality plateaus near $B \approx 0.620$ because near the real-negative transition ratio $w \approx -5/16$, a length-$2$ chain $1 + e^{i\theta} + w e^{-i\theta} + b_R(2)e^{2i\theta} + \dots$ balances its harmonics unless adjacent jump radii are coupled directly.
 
 Our proof refutes~\eqref{eq:contra} for every possible jump-step sequence $(q_k)$ through five pillars:
 \begin{enumerate}[leftmargin=2em,itemsep=2pt]
@@ -151,38 +151,42 @@ Directly from $a_{n_k+j} r_{k-1}^{n_k+j} / (a_{n_k} r_{k-1}^{n_k}) = (a_{n_k+j} 
 \end{proof}
 
 \begin{theorem}[Pillar 1: Complete Jump-Step Trichotomy]\label{thm:pillar1}
-Let $(q_k)_{k \ge 0} \subset \Z_{\ge 1}$ be the jump-step sequence of $f$ for $r_k \ge R_0$. Then exactly one of the following three cases holds:
+Let $(q_k)_{k \ge k_0} \subset \Z_{\ge 1}$ be the jump-step sequence of $f$ for all jump radii $r_k \ge R_0$ (with $r_{k_0} \ge R_0$). Then \emph{exactly one} of the following three mutually exclusive cases holds:
 \begin{enumerate}[label=(\roman*),leftmargin=2em]
-  \item \textbf{Non-monotone tail:} There exists $k_1$ ($r_{k_1-1} \ge R_0$) with $q_{k_1-1} > q_{k_1}$. Setting $m_* := \min_{j \ge k_1} q_j \le q_{k_1} < q_{k_1-1}$ and $a := \min\{j \ge k_1 : q_j = m_*\}$, the maximal contiguous $m_*$-run $[a, b]$ starting at $a$ has length $L \in \Z_{\ge 1} \cup \{\infty\}$, satisfies $q_{a-1} > m_*$, and (if $L < \infty$) satisfies $q_{b+1} > m_*$.
-  \item \textbf{Eventually constant tail:} There exist $K_0$ ($r_{K_0} \ge R_0$) and $m_* \in \Z_{\ge 1}$ such that $q_k = m_*$ for all $k \ge K_0$ (a right-infinite $m_*$-chain).
-  \item \textbf{Eventually non-decreasing unbounded tail:} There exists $K_0$ ($r_{K_0} \ge R_0$) such that $q_{K_0} \le q_{K_0+1} \le q_{K_0+2} \le \dots \to \infty$. Decompose $\{k \ge K_0\}$ into maximal constant runs $R_m = [a_m, b_m]$ of step size $Q_m$ ($Q_1 < Q_2 < \dots \to \infty$) and length $L_m \ge 1$. Then:
+  \item \textbf{Non-monotone tail:} There exists $k_1 > k_0$ with $q_{k_1-1} > q_{k_1}$. Setting $m_* := \min_{j \ge k_1} q_j \le q_{k_1} < q_{k_1-1}$ and $a := \min\{j \ge k_1 : q_j = m_*\}$, the maximal contiguous $m_*$-run $[a, b]$ starting at $a$ has length $L \in \Z_{\ge 1} \cup \{\infty\}$, satisfies $q_{a-1} > m_*$, and (if $L < \infty$) satisfies $q_{b+1} > m_*$.
+  \item \textbf{Non-decreasing, eventually constant tail:} $q_k \le q_{k+1}$ for all $k \ge k_0$, and $(q_k)_{k \ge k_0}$ is bounded. Hence there exist $K_0 \ge k_0$ and $m_* \in \Z_{\ge 1}$ such that $q_k = m_*$ for all $k \ge K_0$ (a right-infinite $m_*$-chain).
+  \item \textbf{Non-decreasing, unbounded tail:} $q_k \le q_{k+1}$ for all $k \ge k_0$ and $q_k \to \infty$. Decompose $\{k \ge k_0\}$ into maximal constant runs $R_m = [a_m, b_m]$ of step size $Q_m$ ($Q_1 < Q_2 < \dots \to \infty$) and finite length $L_m \ge 1$. Every run $R_m$ ($m \ge 2$) has a unilateral right boundary $Q_{m+1} > Q_m$, and one of the following two exhaustive subcases occurs:
   \begin{itemize}[leftmargin=1.5em]
-    \item Every run $R_m$ ($m \ge 2$) has a unilateral right boundary $Q_{m+1} > Q_m$.
-    \item If $Q_m / Q_{m-1} \neq 2$, then the left boundary of $R_m$ obeys $|c_{a_m}(-Q_m)| \le M_{\mathrm{non2,gen}} = 0.148930$, $|c_{a_m}(-2Q_m)| \le b_{3,\mathrm{main}} = 0.069556$, $|c_{a_m}(-3Q_m)| \le b_{4,\mathrm{std}} = 0.045912$, and $|c_{a_m}(-4Q_m)| \le \beta_{\max}^4$, placing it strictly inside the standard non-doubling profile \texttt{G\_std} (and \texttt{ANY\_ND}).
-    \item If $Q_m = 2 Q_{m-1}$ for all $m \ge 2$, then for every $m \ge 3$ the left boundary of $R_m$ obeys $|c_{a_m}(-Q_m)| \le \frac{564}{1000}\beta_{(-1,2)}^2 = 0.148838 < M_{\mathrm{non2,gen}}$, $|c_{a_m}(-2Q_m)| \le \beta_{(-1,2)}^4 = 0.069641 < b_{3,13}$, $|c_{a_m}(-3Q_m)| \le \beta_{(-1,2)}^6 = 0.018378 < b_{4,\mathrm{std}}$, and $|c_{a_m}(-4Q_m)| \le \beta_{(-1,2)}^8 = 0.004850 < u_G^4$. Thus it lies strictly inside \texttt{ANY\_ND} (specifically \texttt{GenA}/\texttt{GenB} for $b(2),b(4),b(5)$ and \texttt{T\_loA0}/\texttt{P14} for $b(3)$).
+    \item \textbf{Subcase~(iii-a) (Infinitely many non-doubling jumps):} There exist infinitely many $m \ge 2$ with $Q_m / Q_{m-1} \neq 2$. For any such $m \ge 2$, the left boundary of $R_m$ obeys $|c_{a_m}(-Q_m)| \le M_{\mathrm{non2,gen}} = 0.148930$, $|c_{a_m}(-2Q_m)| \le b_{3,\mathrm{main}} = 0.069556$, $|c_{a_m}(-3Q_m)| \le b_{4,\mathrm{std}} = 0.045912$, and $|c_{a_m}(-4Q_m)| \le \beta_{\max}^4 = 0.104112$, placing it inside the non-doubling profile \texttt{G\_std} (and \texttt{ANY\_ND}; see Table~\ref{tab:profiles}).
+    \item \textbf{Subcase~(iii-b) (Eventually pure doubling):} There exists $M_0 \ge 1$ such that $Q_m = 2 Q_{m-1}$ for all $m > M_0$ (covering both globally doubling and mixed sequences with finitely many non-doubling ratios). Then for every $m \ge M_0 + 2$, $R_m$ has doubling right boundary $Q_{m+1} = 2Q_m$ and its left boundary obeys $|c_{a_m}(-Q_m)| \le \frac{564}{1000}\beta_{(-1,2)}^2 = 0.148838 < M_{\mathrm{non2,gen}}$, $|c_{a_m}(-2Q_m)| \le \beta_{(-1,2)}^4 = 0.069641 < b_{3,13}$, $|c_{a_m}(-3Q_m)| \le \beta_{(-1,2)}^6 = 0.018378 < b_{4,\mathrm{std}}$, and $|c_{a_m}(-4Q_m)| \le \beta_{(-1,2)}^8 = 0.004850 < u_G^4 := (9/20)^4 = 0.041006$, placing it strictly inside \texttt{ANY\_ND} (and \texttt{ANY\_ALL}).
   \end{itemize}
 \end{enumerate}
 Consequently, in every case, rescaling the lattice by $m_*$ (or $Q_m$) produces a maximal $1$-step run of length $L \in \{1, 2, 3, \dots, \infty\}$ whose boundaries satisfy the hypotheses of Pillars~2--5.
 \end{theorem}
 
 \begin{proof}
-The trichotomy between~(i), (ii), and~(iii) is tautological for sequences in $\Z_{\ge 1}$. In~(i), well-ordering of $\Z_{\ge 1}$ guarantees $m_* = \min_{j \ge k_1} q_j$ is attained; minimality of $a$ gives $q_{a-1} > m_*$, and maximality of $[a,b]$ gives $q_{b+1} > m_*$ when $L < \infty$.
+Because $(q_k)_{k \ge k_0} \subset \Z_{\ge 1}$, either there exists $k_1 > k_0$ with $q_{k_1-1} > q_{k_1}$ (Case~(i)), or $q_k \le q_{k+1}$ for all $k \ge k_0$, in which case $(q_k)$ is either bounded and hence eventually constant (Case~(ii)) or unbounded (Case~(iii)). Thus~(i)--(iii) are mutually exclusive and exhaustive. In~(i), well-ordering of $\Z_{\ge 1}$ guarantees $m_* = \min_{j \ge k_1} q_j$ is attained; minimality of $a$ gives $q_{a-1} > m_*$, and maximality of $[a,b]$ gives $q_{b+1} > m_*$ when $L < \infty$.
 
-In~(iii), consider any run $R_m = [a_m, b_m]$ ($m \ge 2$) preceded by step $p' = Q_{m-1} < Q_m = q'$. Let $g = \gcd(p', q')$, $p = p'/g$, $q = q'/g$ ($1 \le p < q$, $\gcd(p,q)=1$). By~\eqref{eq:rev_shift},
+In~(iii), the dichotomy between infinitely many indices $m \ge 2$ with $Q_m / Q_{m-1} \neq 2$ (Subcase~(iii-a)) and finitely many such indices (Subcase~(iii-b), giving $M_0$ such that $Q_m = 2Q_{m-1}$ for all $m > M_0$) is exhaustive. Consider any run $R_m = [a_m, b_m]$ ($m \ge 2$) preceded by step $p' = Q_{m-1} < Q_m = q'$. Let $g = \gcd(p', q')$, $p = p'/g$, $q = q'/g$ ($1 \le p < q$, $\gcd(p,q)=1$). By~\eqref{eq:rev_shift}, with $\rho := r_{a_m-1}/r_{a_m}$ we have $\rho^{q'} = |c_{a_m-1}(p'+q')|$ and
 \begin{gather*}
   |c_{a_m}(-q')| = |c_{a_m-1}(-(q'-p'))|\,|c_{a_m-1}(p'+q')|, \\
-  |c_{a_m}(-rq')| = |c_{a_m-1}(-(rq'-p'))|\,|c_{a_m-1}(p'+q')|^r.
+  |c_{a_m}(-rq')| = |c_{a_m-1}(-(rq'-p'))|\,|c_{a_m-1}(p'+q')|^r \qquad (r \ge 1).
 \end{gather*}
-If $(p,q) = (1,3)$, then $|c_{a_m}(-p')| \le u_{13} = 0.52400$ by Pillar~2 (\texttt{tripling\_13\_u}), so $\rho^{q'} = |c_{a_m}(-p')|^3 \le u_{13}^3 = 0.14388 < M_{\mathrm{non2,gen}}$, $|c_{a_m}(-2q')| \le u_{13}^6 = 0.02070 < b_{3,\mathrm{main}}$, and $|c_{a_m}(-3q')| \le u_{13}^9 = 0.00298 < b_{4,\mathrm{std}}$.
+In particular, since $|c_{a_m-1}(-(4q'-p'))| \le 1$ and $p' + q' \notin \{0, p', p'/2\}$ (as $q' > p' > 0$), Pillar~2's universal single-term bound gives $|c_{a_m-1}(p'+q')| \le \beta_{\max} = 0.568035$, yielding the $b(5)$-level left-boundary bound
+\[
+  |c_{a_m}(-4q')| \;\le\; \rho^{4q'} \;=\; |c_{a_m-1}(p'+q')|^4 \;\le\; \beta_{\max}^4 \;=\; 0.104112.
+\]
 
-If $(p,q) \notin \{(1,2),(1,3)\}$, shifting $T(\theta) = a(1+e^{-ip'\theta}) + w_1 u_1 e^{i(q'-p')\theta} + u_2 e^{-i(rq'+p')\theta}$ by $e^{ip'\theta}$ and setting $\phi = g\theta$ gives $|T(\theta)| = |a(1+e^{ip\phi}) + w_1 u_1 e^{iq\phi} + u_2 e^{-irq\phi}|$. This has the identical $\T^2$ moments as Pillar~2's $Q_5$ polynomials $T_B, T_C, T_D$ with $p \leftrightarrow q$. Because $|m_q| \le 5$ in $Q_5$, the resonance condition $m_q p + m_p q = 0$ with $\gcd(p,q)=1$ forces $q \mid m_q$, hence $q \le 5$. Thus all $q \ge 6$ have \emph{zero} resonant terms, while all $7$ remaining coprime pairs $(2,3),(1,4),(3,4),(1,5),(2,5),(3,5),(4,5)$ are certified in exact~$\Q$ in \texttt{cert/pillar1\_monotone.json} (using the exact $(-2,3)$ cap $\rho^{3g} \le 0.37230$ on $(2,3)$ and $64$-vector Pythagorean circle $c_{\mathrm{fine}}=1997/2000$ on $(2,3)$~$B_{uv}$ and $(1,4)$~$C_{uy}$), giving $|c_{a_m}(-q')|\le 0.148816 < M_{\mathrm{non2,gen}}$, $|c_{a_m}(-2q')|\le 0.069456 < b_{3,\mathrm{main}}$, and all $7$ pairs of $D_{uw}$ closing purely algebraically below $b_{4,\mathrm{std}}$.
+In Subcase~(iii-a), pick any $m \ge 2$ with $(p, q) \neq (1, 2)$. If $(p,q) = (1,3)$, then $|c_{a_m}(-p')| \le u_{13} = 0.52400$ by Pillar~2 (\texttt{tripling\_13\_u}), so $\rho^{q'} = |c_{a_m}(-p')|^3 \le u_{13}^3 = 0.14388 < M_{\mathrm{non2,gen}}$, $|c_{a_m}(-2q')| \le u_{13}^6 = 0.02070 < b_{3,\mathrm{main}}$, $|c_{a_m}(-3q')| \le u_{13}^9 = 0.00298 < b_{4,\mathrm{std}}$, and $|c_{a_m}(-4q')| \le u_{13}^{12} = 0.00043 < \beta_{\max}^4$.
 
-Finally, if $Q_m = 2Q_{m-1}$ for all $m \ge 2$, Pillar~2's \texttt{hard\_2A} bound at $(-1,2)$ gives $|u_m| := |c_{a_m}(-Q_{m-1})| \le \beta_{(-1,2)} = 0.513709$, hence $|u_m|^2 \le 0.263896$, $|c_{a_m}(-2Q_m)| \le |u_m|^4 \le 0.069641$, $|c_{a_m}(-3Q_m)| \le |u_m|^6 \le 0.018378$, and $|c_{a_m}(-4Q_m)| \le |u_m|^8 \le 0.004850$. For $|c_{a_m}(-Q_m)| = |c_{b_{m-1}}(-Q_{m-1})|\,|u_m|^2$:
+If $(p,q) \notin \{(1,2),(1,3)\}$, evaluating~\eqref{eq:duality} at $G_{a_m-1}$ against $T(\theta) = a(1+e^{ip'\theta}) + u_1 e^{-i(q'-p')\theta} + u_2 e^{i(rq'+p')\theta}$ (with $r \in \{1,2,3\}$) and noting $|T(\theta)| = |e^{-ip'\theta} T(\theta)| = |a(1+e^{-ip\phi}) + u_1 e^{-iq\phi} + u_2 e^{irq\phi}|$ ($\phi = g\theta$) produces the identical $\T^2$ moments as Pillar~2's $Q_5$ polynomials $T_B, T_C, T_D$ with $p \leftrightarrow q$. Because every monomial in $Q_5$ with $m_q \neq 0$ satisfies $|m_q| \le 5$, the resonance condition $m_q p + m_p q = 0$ with $\gcd(p,q)=1$ implies $q \mid m_q$ (as $m_q p = -m_p q$), hence $q \le |m_q| \le 5$. Thus all $q \ge 6$ have \emph{zero} resonant terms, while all $7$ remaining coprime pairs $(2,3),(1,4),(3,4),(1,5),(2,5),(3,5),(4,5)$ are certified in exact~$\Q$ in \texttt{cert/pillar1\_monotone.json} (using the exact $(-2,3)$ cap $\rho^{3g} \le 0.37230$ on $(2,3)$ and the $64$-vector Pythagorean circle $c_{\mathrm{fine}}=1997/2000$ on $(2,3)$~$B_{uv}$ and $(1,4)$~$C_{uy}$), giving $|c_{a_m}(-q')|\le 0.148816 < M_{\mathrm{non2,gen}}$, $|c_{a_m}(-2q')|\le 0.069456 < b_{3,\mathrm{main}}$, and all $7$ pairs of $D_{uw}$ closing purely algebraically below $b_{4,\mathrm{std}}$.
+
+In Subcase~(iii-b), fix any $m \ge M_0 + 2$, so $Q_{m-1} = 2Q_{m-2}$, $Q_m = 2Q_{m-1}$, and $Q_{m+1} = 2Q_m$. Pillar~2's \texttt{hard\_2A} bound at $(-1,2)$ gives $|u_m| := |c_{a_m}(-Q_{m-1})| \le \beta_{(-1,2)} = 0.513709$, so $\rho^{Q_m} = \rho^{2Q_{m-1}} = |u_m|^2 \le 0.263896$. Since $|c_{a_m}(-rQ_m)| \le \rho^{rQ_m} = |u_m|^{2r}$, we immediately obtain $|c_{a_m}(-2Q_m)| \le |u_m|^4 \le 0.069641$, $|c_{a_m}(-3Q_m)| \le |u_m|^6 \le 0.018378$, and $|c_{a_m}(-4Q_m)| \le |u_m|^8 \le 0.004850 < u_G^4 = 0.041006$. For $|c_{a_m}(-Q_m)| = |c_{b_{m-1}}(-Q_{m-1})|\,|u_m|^2$:
 \begin{itemize}[leftmargin=1.5em]
-  \item If $L_{m-1}=1$, then $|c_{b_{m-1}}(-Q_{m-1})| = |c_{a_{m-1}}(-Q_{m-1})| \le |u_{m-1}|^2 \le 0.263896$, so $|c_{a_m}(-Q_m)| \le 0.263896^2 = 0.069641 < M_{\mathrm{non2,gen}}$.
-  \item If $L_{m-1} \ge 2$, the last two jumps of $R_{m-1}$ share transition ratio $w := c_{b_{m-1}}(-Q_{m-1}) = c_{b_{m-1}-1}(2Q_{m-1})$. They have a doubling right boundary ($|b_R(2)| \le 0.33830$, $|b_R(3)| \le \beta_{(-1,2)}^2 = 0.263896$) and Parseval-bounded left coefficients satisfying $|b_L(2)|, |b_L(3)| \le (P_{\lim} - |w|^2)^{1/2}$. In \texttt{cert/pillar1\_\allowbreak monotone.json}, $18$ exact-$\Q$ $K=3$ two-jump witnesses refute every point of the upper half-plane (and by conjugation the full plane) with $|w| > 564/1000$. Thus $|w| \le 564/1000$, yielding $|c_{a_m}(-Q_m)| \le \frac{564}{1000}\beta_{(-1,2)}^2 = 0.148838 < M_{\mathrm{non2,gen}}$.
+  \item If $L_{m-1}=1$, then $a_{m-1} = b_{m-1}$ and $Q_{m-1} = 2Q_{m-2}$ yield $|c_{b_{m-1}}(-Q_{m-1})| \le |u_{m-1}|^2 \le 0.263896$, hence $|c_{a_m}(-Q_m)| \le 0.263896^2 = 0.069641 < M_{\mathrm{non2,gen}}$.
+  \item If $L_{m-1} \ge 2$, the last two jumps of $R_{m-1}$ share transition ratio $w := c_{b_{m-1}}(-Q_{m-1}) = c_{b_{m-1}-1}(2Q_{m-1})$. Because $Q_m = 2Q_{m-1}$, they have a doubling right boundary obeying the coarse-cluster cap $|b_R(2)| \le 0.33830$ (derived in Section~\ref{sec:pillar3} from \texttt{coarse\_q1}) and $|b_R(3)| \le \beta_{(-1,2)}^2 = 0.263896$, together with Parseval-bounded left coefficients satisfying $|b_L(2)|, |b_L(3)| \le (P_{\lim} - |w|^2)^{1/2}$. In \texttt{cert/pillar1\_\allowbreak monotone.json}, $18$ exact-$\Q$ $K=3$ two-jump witnesses refute every point of the upper half-plane (and by conjugation the full plane) with $|w| > 564/1000$. Thus $|w| \le 564/1000$, yielding $|c_{a_m}(-Q_m)| \le \frac{564}{1000}\beta_{(-1,2)}^2 = 0.148838 < M_{\mathrm{non2,gen}}$.
 \end{itemize}
-In Subcase~(iii) with $Q_m = 2Q_{m-1}$ for all $m \ge 2$, the \emph{right} boundary of $R_m$ is always doubling ($Q_{m+1}=2Q_m$). Consequently, $R_m$ never enters the \texttt{ND+ND} branch of Pillar~4; it enters \texttt{ANY-LEFT + DOUBLING-RIGHT} (in Pillars~3, 4, and~5), where $b_L(2) \le 0.148838 < M_{\mathrm{non2,gen}}$, $b_L(3) \le 0.069641 < b_{3,13} = 0.10493$, $b_L(4) \le 0.018378 < b_{4,\mathrm{std}}$, and $b_L(5) \le 0.004850 < u_G^4$ lie strictly inside \texttt{ANY\_ND} and \texttt{ANY\_ALL}.
+Because $R_m$ ($m \ge M_0 + 2$) always has doubling right boundary $Q_{m+1}=2Q_m$, it enters the \texttt{ANY-LEFT + DOUBLING-RIGHT} branch of Pillars~3--5 (never \texttt{ND+ND}), where its left bounds $(0.148838, 0.069641, 0.018378, 0.004850)$ lie strictly inside \texttt{ANY\_ND} and \texttt{ANY\_ALL}.
 \end{proof}
 
 \section{Pillar 2: Uniform-in-Phase-Invariant \texorpdfstring{$Q_4/Q_5$}{Q4/Q5} Algebraic Duality and Tripling Sectorization}\label{sec:pillar2}
@@ -192,30 +196,40 @@ Let $r_k \ge R_0$ be a boundary jump with step $q$ flanked by a smaller step $p$
 \subsection{Uniform-in-Phase-Invariant \texorpdfstring{$Q_4/Q_5$}{Q4/Q5} Universal Bounds and Exact \texorpdfstring{$\Delta_{\mathrm{res}}(p,q)$}{Delta\_res(p,q)}}
 
 \begin{theorem}[Algebraic $Q_d$ Duality with Exact Resonant Remainder]\label{thm:Q_duality}
-Let $T(\theta; \phi_1, \phi_2) = a(1 + e^{-iq\theta}) + e^{-i\phi_1} e^{ip\theta} + e^{-i\phi_2} e^{-irp\theta}$ ($r \in \{1,2,3\}$, or the $3$-term polynomial $a(1+e^{-iq\theta}) + e^{-i\phi_1}e^{-is\theta}$ for single-term bounds), with $S_{\max} := \sup |T| \le 2a + 2$ (resp.\ $2a+1$). Suppose an even rational polynomial $Q_d(y) = \sum_{m=0}^{d} \tilde q_m (y/S_{\max}^2)^m$ satisfies $Q_d(s^2) \ge s$ for all $s \in [0, S_{\max}]$. Expand $Q_d(|T|^2)$ as a multivariate Laurent polynomial in $(z_1, z_2, u_1, u_2) = (e^{iq\theta}, e^{ip\theta}, e^{-i\phi_1}, e^{-i\phi_2})$:
+Let $T(\theta; \phi_1, \phi_2) = a(1 + e^{iq\theta}) + e^{-i\phi_1} e^{-ip\theta} + e^{-i\phi_2} e^{irp\theta}$ ($r \in \{1,2,3\}$, or the $3$-term polynomial $T_A(\theta; \phi_1) = a(1+e^{iq\theta}) + e^{-i\phi_1}e^{is\theta}$ for single-term bounds), with $S_{\max} := \sup |T| \le 2a + 2$ (resp.\ $2a+1$). Suppose an even rational polynomial $Q_d(y) = \sum_{m=0}^{d} \tilde q_m (y/S_{\max}^2)^m$ satisfies $Q_d(s^2) \ge s$ for all $s \in [0, S_{\max}]$. Expand $Q_d(|T|^2)$ as a multivariate Laurent polynomial in $(z_1, z_2, u_1, u_2) = (e^{-iq\theta}, e^{ip\theta}, e^{-i\phi_1}, e^{-i\phi_2})$ (with $z_2 = e^{-is\theta}$ for $T_A$):
 \[
   Q_d(|T|^2) \;=\; \sum_{(m_q, m_p, k_1, k_2)} \widehat{Q}(m_q, m_p, k_1, k_2)\, z_1^{m_q} z_2^{m_p} u_1^{k_1} u_2^{k_2}.
 \]
 Then:
 \begin{enumerate}[label=(\alph*),leftmargin=2em]
   \item Every $(m_q, m_p) = (0, 0)$ term obeys $k_1 = r k_2$, so the $\T^2$ average depends solely on the single phase invariant $e^{i\psi} := u_1^r u_2$, forming an explicit cosine polynomial $M_Q(\cos\psi) = \sum_{m \ge 0} \mu_m T_m(\cos\psi)$ whose global supremum $L_1^{\mathrm{univ}} \ge \max_{\psi} M_Q(\cos\psi)$ is certified by piecewise Bernstein positivity of $L_1^{\mathrm{univ}} - M_Q(t)$ on $t \in [-1,1]$.
-  \item For any coprime pair $(p,q)$, the true circle average satisfies
+  \item For any coprime pair $(p,q)$ (resp.\ $(|s|, q)$), the true circle average satisfies
   \begin{equation}\label{eq:delta_res}
     \|T\|_{L^1(\T)} \;\le\; \frac{1}{2\pi}\int_0^{2\pi} Q_d(|T(\theta)|^2)\,d\theta \;\le\; L_1^{\mathrm{univ}} \;+\; \Delta_{\mathrm{res}}(p,q),
   \end{equation}
   where the exact resonant remainder is
   \[
-    \Delta_{\mathrm{res}}(p,q) \;:=\; \sum_{(k_1, k_2)} \left| \sum_{\substack{m_q \neq 0 \\ m_q q + m_p p = 0}} \widehat{Q}(m_q, m_p, k_1, k_2) \right|.
+    \Delta_{\mathrm{res}}(p,q) \;:=\; \sum_{(k_1, k_2)} \left| \sum_{\substack{m_q \neq 0 \\ m_q q - m_p p = 0}} \widehat{Q}(m_q, m_p, k_1, k_2) \right|
   \]
-  \item Whenever $|s| + q > 8$ (for $Q_4$, $d=4$) or $rp + q > 10r$ (for $Q_5$, $d=5$, $r \in \{1,2,3\}$), the resonant set is empty ($\Delta_{\mathrm{res}} = 0$), so $\|T\|_{L^1(\T)} \le L_1^{\mathrm{univ}}$ holds universally across infinitely many $(p,q)$ simultaneously.
+  (with $m_q q + m_p s = 0$ for $T_A$).
+  \item Whenever $|s| + q > 8$ (for $T_A$ with $Q_4$, $d=4$) or $rp + q > 10r$ (for $T$ with $Q_5$, $d=5$, $r \in \{1,2,3\}$), the resonant set is empty ($\Delta_{\mathrm{res}} = 0$), so $\|T\|_{L^1(\T)} \le L_1^{\mathrm{univ}}$ holds universally across infinitely many coprime pairs simultaneously.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Since $|T(\theta)| \in [0, S_{\max}]$, pointwise $Q_d(|T|^2) \ge |T|$ gives $\|T\|_{L^1} \le \frac{1}{2\pi}\int_0^{2\pi} Q_d(|T|^2)\,d\theta$. Under $\theta \mapsto \theta$, a monomial $z_1^{m_q} z_2^{m_p} = e^{i(m_q q + m_p p)\theta}$ integrates to $1$ iff $m_q q + m_p p = 0$, and $0$ otherwise. Terms with $m_q = m_p = 0$ have zero net $z_2$-exponent, hence $k_1 - r k_2 = 0$, so $u_1^{k_1} u_2^{k_2} = (u_1^r u_2)^{k_2} = e^{i k_2 \psi}$ and conjugate symmetry forces a real polynomial in $\cos\psi$. Terms with $m_q \neq 0$ and $m_q q + m_p p = 0$ are bounded by the triangle inequality by $\Delta_{\mathrm{res}}(p,q)$. Since $\gcd(p,q)=1$, any nonzero resonance requires $q \mid m_p$ and $p \mid m_q$, which is impossible once $p + q > 2d$ (or $rp+q > 10r$ for $r \in \{1,2,3\}$).
+Since $|T(\theta)| \in [0, S_{\max}]$, pointwise $Q_d(|T|^2) \ge |T|$ gives $\|T\|_{L^1} \le \frac{1}{2\pi}\int_0^{2\pi} Q_d(|T|^2)\,d\theta$. A monomial $z_1^{m_q} z_2^{m_p} = e^{i(m_p p - m_q q)\theta}$ integrates to $1$ iff $m_q q = m_p p$, and $0$ otherwise. Terms with $m_q = m_p = 0$ have zero net $z_2$-exponent, hence $-k_1 + r k_2 = 0$, so $u_1^{k_1} u_2^{k_2} = (u_1^r u_2)^{k_2} = e^{i k_2 \psi}$ and conjugate symmetry forces a real polynomial in $\cos\psi$. Terms with $m_q \neq 0$ and $m_q q = m_p p$ are bounded by the triangle inequality by $\Delta_{\mathrm{res}}(p,q)$.
+
+For~(c), observe that in $|T_A|^2$ every monomial satisfies $|m_q| \le 1$ and $|m_p| \le 1$, so in $Q_4(|T_A|^2)$ every monomial satisfies $|m_q| + |m_p| \le 8$. Any nonzero resonance $m_q q + m_p s = 0$ with $\gcd(|s|,q)=1$ forces $|s| \mid m_q$ and $q \mid m_p$, hence $|s| + q \le |m_q| + |m_p| \le 8$. Similarly, for $T$ with $r \in \{1,2,3\}$, define the weighted degree $w_r(m_q, m_p) := r|m_q| + |m_p|$. Every monomial of $|T|^2$ has $(|m_q|, |m_p|) \in \{(0,0), (1,0), (0,1), (0,r), (1,1), (1,r), (0,r+1)\}$, all of which obey $w_r(m_q, m_p) \le 2r$ (since $r+1 \le 2r$ for $r \ge 1$). Therefore every monomial of $Q_5(|T|^2)$ obeys $r|m_q| + |m_p| \le 2dr = 10r$. Any nonzero resonance $m_q q = m_p p$ with $\gcd(p,q)=1$ forces $p \mid m_q$ and $q \mid m_p$, whence $p \le |m_q|$, $q \le |m_p|$, and therefore $rp + q \le r|m_q| + |m_p| \le 10r$.
 \end{proof}
 
-Certifying $Q_4$ ($a=8/5$, $24$ Bernstein subintervals) for~(2A) and $Q_5$ ($a=5/2$, $32$ subintervals) for~(2B)--(2D) resolves $106$ of the $141$ resonant coprime pairs purely algebraically! The remaining finite set of small-$q$ pairs ($q \le 7$) is certified on exact rational Pythagorean unit-circle coverings \texttt{pyth28} ($28$ unit vectors, $c_{28} = 4961/5000$) and \texttt{pyth16} ($16$ unit vectors, $c_{16} = 49/50$) using $\theta \mapsto \theta + 2\pi/q$ and conjugation symmetries to restrict $\arg(u)$ to $[0, \pi/q]$. Table~\ref{tab:pillar2} summarizes all certified Pillar~2 bounds in \texttt{cert/pillar2.json}.
+Certifying $Q_4$ ($a=8/5$, $24$ Bernstein subintervals) for~(2A) and $Q_5$ ($a=5/2$, $32$ subintervals) for~(2B)--(2D) yields exactly $141$ resonant coprime pairs in total across the four families:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item \textbf{(2A) Single term} ($|s|+q \le 8$, $\gcd(|s|,q)=1$, $s \notin \{0,q,q/2\}$): $23$ pairs ($17$ closed algebraically by $\Delta_{\mathrm{res}}$, $6$ hard pairs $(-1,2), (-1,3), (1,3), (2,3), (3,2), (4,3)$).
+  \item \textbf{(2B) $B_{uv}$} ($1 \le p < q$, $\gcd(p,q)=1$, $q \notin \{2p,3p\}$, $p+q \le 10$): $13$ pairs ($3$ algebraic, $10$ hard).
+  \item \textbf{(2C) $C_{uy}$} ($1 \le p < q$, $\gcd(p,q)=1$, $q \notin \{2p,3p\}$, $2p+q \le 20$): $39$ pairs ($29$ algebraic, $8$ standard hard, plus $(2,3), (1,4)$ weighted).
+  \item \textbf{(2D) $D_{uw}$} ($1 \le p < q$, $\gcd(p,q)=1$, $q \notin \{2p,3p\}$, $3p+q \le 30$): $66$ pairs ($57$ algebraic, $7$ standard hard, plus $(2,3), (1,4)$ weighted).
+\end{itemize}
+Thus $106$ of the $141$ resonant coprime pairs close purely algebraically via Theorem~\ref{thm:Q_duality}. The remaining $35$ small-$q$ hard pairs ($q \le 7$) are certified on exact rational Pythagorean unit-circle coverings \texttt{pyth28} ($28$ unit vectors, $c_{28} = 4961/5000$) and \texttt{pyth16} ($16$ unit vectors, $c_{16} = 49/50$) using $\theta \mapsto \theta + 2\pi/q$ and conjugation symmetries to restrict $\arg(u)$ to $[0, \pi/q]$. Table~\ref{tab:pillar2} summarizes all certified Pillar~2 bounds in \texttt{cert/pillar2.json}.
 
 \begin{table}[ht]
 \centering
@@ -256,7 +270,7 @@ Let $(p,q) = (1,3)$ with $|u| \in [a,b]$ and $|b(3)| = |u^2 y| \le R_3$.
   \[
     |u^3 - c_0 v_k|^2 \;\le\; \max_{r \in \{a^3, b^3\}}\big(r^2 - 2 c_0 c_{\mathrm{sec}} r + c_0^2\big).
   \]
-  \item \textbf{Direct $\re(b(3))$ half-space:} For $k \in \{0,1,2\}$ (and $k \in \{6,7\}$ by conjugation), invariance of $(c(0), c(3)) = (1,1)$ and $(b(2), b(3), b(4), b(5))$ under $\theta \mapsto \theta + 2\pi m/3$ allows choosing $\arg(u)$ so that $u = |u|\,e_k\,e^{i\delta}$ with $\cos(3\delta) \ge c_{\mathrm{sec}} = 92/100$. Since $4c^3 - 3c$ is strictly increasing on $[1/2, 1]$ and $4(\tfrac{991}{1000})^3 - 3(\tfrac{991}{1000}) < \tfrac{92}{100}$, we obtain $\cos\delta \ge \tfrac{991}{1000}$ and $|\sin 2\delta| \le \tfrac{266}{1000}$ purely algebraically. Applying~\eqref{eq:duality} to the single exact rational polynomial $T_k(\theta) = a_0(1 + e^{-3i\theta}) + c_u \overline{e_k} e^{i\theta} + e_k^2 e^{-2i\theta}$ yields $c_u \re(\overline{e_k} u) + \re(e_k^2 y) \le R_k$, whence
+  \item \textbf{Direct $\re(b(3))$ half-space:} For $k \in \{0,1,2\}$ (and $k \in \{6,7\}$ by conjugation), invariance of $(c(0), c(3)) = (1,1)$ and $(b(2), b(3), b(4), b(5))$ under $\theta \mapsto \theta + 2\pi m/3$ allows choosing $\arg(u)$ so that $u = |u|\,e_k\,e^{i\delta}$ with $\cos(3\delta) \ge c_{\mathrm{sec}} = 92/100$. Since $4c^3 - 3c$ is strictly increasing on $[1/2, 1]$ and $4(\tfrac{991}{1000})^3 - 3(\tfrac{991}{1000}) < \tfrac{92}{100}$, we obtain $\cos\delta \ge \tfrac{991}{1000}$ and $|\sin 2\delta| \le \tfrac{266}{1000}$ purely algebraically. Applying~\eqref{eq:duality} to the single exact rational polynomial $T_k(\theta) = a_0(1 + e^{3i\theta}) + c_u \overline{e_k} e^{-i\theta} + e_k^2 e^{2i\theta}$ yields $c_u \re(\overline{e_k} u) + \re(e_k^2 y) \le R_k$, whence
   \begin{equation}\label{eq:re_b3}
     \re(b(3)) \;=\; \re(u^2 y) \;\le\; b^2 \max\!\left(0,\, R_k - \frac{991}{1000}\,c_u a\right) + \frac{266}{1000}\,R_3 \;=:\; X_{\mathrm{real}}.
   \end{equation}
@@ -278,7 +292,13 @@ From Pillar~2's \texttt{hard\_2A} bounds at $(-1,2)$ and $(3,2)$, we immediately
 \end{equation}
 Under $\theta \mapsto \theta + \pi$, $(u,v) \mapsto (-u,-v)$ leaves $(uv, u^2)$ invariant; under conjugation, $(u,v) \mapsto (\overline{u},\overline{v})$ conjugates $(uv, u^2)$. Hence every doubling boundary $(b(2), b(3))$ (up to conjugation) arises from $(u,v) \in Q_1 \times [-1,1]^2$ where $Q_1 = [0,1]^2$.
 
-In \texttt{cert/pillar3\_L1.json}, we cover $Q_1 \times [-1,1]^2$ with exact dyadic grids ($h=1/16 \to h=1/32$), eliminating dead boxes via Parseval $|u|^2+|v|^2 \le P_{\lim}$ and four shared polynomial banks ($2 + 9 + 24 + 46 = 81$ polynomials), leaving exactly $5{,}762$ surviving $h=1/32$ 4D boxes. For each box, we compute exact rational disc enclosures $(z = uv, R_z)$ and $(u^2, R_{u^2})$, and prove exact geometric disc containment of all $5{,}762$ boxes inside $463$ fine clusters (\texttt{fine\_q1}, $926$ with conjugates) and $149$ coarse clusters (\texttt{coarse\_q1}, $298$ with conjugates).
+In \texttt{cert/pillar3\_L1.json}, we cover $Q_1 \times [-1,1]^2$ with exact dyadic grids ($h=1/16 \to h=1/32$), eliminating dead boxes via Parseval $|u|^2+|v|^2 \le P_{\lim}$ and four shared polynomial banks ($2 + 9 + 24 + 46 = 81$ polynomials), leaving exactly $5{,}762$ surviving $h=1/32$ 4D boxes. For each surviving box we compute exact rational disc enclosures $(z = uv, R_z)$ and $(u^2, R_{u^2})$, and prove exact geometric disc containment of all $5{,}762$ boxes inside $463$ fine clusters (\texttt{fine\_q1}, $926$ with conjugates) and $149$ coarse clusters (\texttt{coarse\_q1}, $298$ with conjugates). Taking the maximum of $|z| + R_z$ over these exact enclosures yields two certified doubling $|b(2)|$ caps:
+\begin{equation}\label{eq:doub_b2_caps}
+  \max_{\text{5,762 raw boxes}}(|z| + R_z) \le \frac{15{,}908{,}071}{50{,}000{,}000} = 0.318161,
+  \quad
+  \max_{\texttt{coarse\_q1}}(|z| + R_z) = 0.338217 < 0.33830.
+\end{equation}
+The sharper raw-box cap $0.318161$ is used in Pillar~4's \texttt{ANY\_DOUB} and \texttt{ANY\_ALL} bounds, whereas the conservative coarse-cluster cap $0.33830$ suffices for Pillar~1's monotone doubling $|w| \le 564/1000$ proof.
 
 \begin{theorem}[Pillar 3: Complete $L = 1$ Closure]\label{thm:L1}
 No maximal $1$-step run of length $L = 1$ can satisfy~\eqref{eq:contra}.
@@ -287,11 +307,11 @@ No maximal $1$-step run of length $L = 1$ can satisfy~\eqref{eq:contra}.
 \begin{proof}
 All three boundary combinations at the single $1$-step jump $G_k$ ($c_k(0)=c_k(1)=1$) are refuted in \texttt{cert/pillar3\_L1.json}:
 \begin{enumerate}[label=(\alph*),leftmargin=2em]
-  \item \textbf{Non-doubling $+$ Non-doubling:} With $M_{\mathrm{non2}} := \max(M_{\mathrm{non2,gen}}, M_{13}) = 0.148930$, the \emph{single} symmetric polynomial $T_{\mathrm{sym}}(\theta) = 1 + e^{-i\theta} + \frac{23}{64} e^{i\theta} + \frac{23}{64} e^{-2i\theta}$ has exact $M=96$ AM--GM bound $\|T_{\mathrm{sym}}\|_{L^1} \le U_{\mathrm{sym}} \approx 1.132200$, yielding
+  \item \textbf{Non-doubling $+$ Non-doubling:} With $M_{\mathrm{non2}} := \max(M_{\mathrm{non2,gen}}, M_{13}) = 0.148930$, the \emph{single} symmetric polynomial $T_{\mathrm{sym}}(\theta) = \frac{23}{64} e^{-i\theta} + 1 + e^{i\theta} + \frac{23}{64} e^{2i\theta}$ has exact $M=96$ AM--GM bound $\|T_{\mathrm{sym}}\|_{L^1} \le U_{\mathrm{sym}} \approx 1.123878$, yielding
   \[
-    \re\langle G_k, T_{\mathrm{sym}}\rangle \;\ge\; 2 - \frac{23}{32} M_{\mathrm{non2}} \;\approx\; 1.892956 \;>\; 1.871406 \;\approx\; \gamma_0 U_{\mathrm{sym}}
+    \re\langle G_k, T_{\mathrm{sym}}\rangle \;\ge\; 2 - \frac{23}{32} M_{\mathrm{non2}} \;\approx\; 1.892956 \;>\; 1.857649 \;\approx\; \gamma_0 U_{\mathrm{sym}}
   \]
-  (strict rational margin $+0.021550$; verified inside Lean~4's kernel in \texttt{l1\_\allowbreak non2\_\allowbreak exact\_\allowbreak certified}).
+  (strict rational margin $+0.035307$; verified inside Lean~4's kernel in \texttt{l1\_\allowbreak non2\_\allowbreak exact\_\allowbreak certified}).
   \item \textbf{Non-doubling $+$ Doubling:} By inversion symmetry $z \mapsto z^{2n_k+1} f(1/z)$ and conjugation, assume the right boundary lies in \texttt{fine\_q1}. A shared bank of $4$ five-term polynomials kills $460/463$ clusters, and $1$ polynomial kills all $10$ raw $h=1/32$ boxes in the remaining $3$ clusters.
   \item \textbf{Doubling $+$ Doubling:} All $463 \times 926 = 428{,}738$ pairs in $\texttt{fine\_q1} \times \texttt{fine\_full}$ are refuted: $414{,}218$ by $24$ four-term polynomials, $14{,}520$ surviving pairs by $20$ six-term polynomials (with $7{,}199$ raw sub-pairs closed by $1$ six-term polynomial).
 \end{enumerate}
@@ -302,14 +322,14 @@ All three boundary combinations at the single $1$-step jump $G_k$ ($c_k(0)=c_k(1
 Consider a maximal $1$-step run of length $L = 2$, consisting of two consecutive $1$-step jumps $G_{k_0}$ and $G_{k_0+1}$ linked by the transition ratio $w := c_{k_0}(2) = c_{k_0+1}(-1) \in \C$. By conjugation symmetry ($w \mapsto \overline{w}$), we may assume $\im(w) \ge 0$, so $w \in [-1,1]\times[0,1]$.
 
 \begin{theorem}[Polynomial Two-Jump Coupled Duality]\label{thm:2jump}
-Let $K \in \{3, 4, 5\}$, and let $T_1(\theta) = \sum_{k=-K}^{K} t_1(k) e^{ik\theta}$ and $T_2(\theta) = \sum_{k=-(K-1)}^{K+1} t_2(k) e^{ik\theta}$ be any two trigonometric polynomials with exact $L^1$ upper bounds $U_1, U_2$. Write $b_R(k) := c_{k_0+1}(k)$ and $b_L(k) := c_{k_0}(-(k-1))$ for $k \ge 2$. By~\eqref{eq:newton_rec}, $c_{k_0}(k+1) = w^k b_R(k)$ and $c_{k_0+1}(-k) = w^k b_L(k)$, yielding the exact polynomial identity (free of $|w|$ division and square roots):
+Let $K \in \{2, 3, 4, 5\}$, and let $T_1(\theta) = \sum_{k=-K}^{K} t_1(k) e^{ik\theta}$ and $T_2(\theta) = \sum_{k=-(K-1)}^{K+1} t_2(k) e^{ik\theta}$ be any two trigonometric polynomials with exact $L^1$ upper bounds $U_1, U_2$. Write $b_R(k) := c_{k_0+1}(k)$ and $b_L(k) := c_{k_0}(-(k-1))$ for $k \ge 2$. By~\eqref{eq:newton_rec}, $c_{k_0}(k+1) = w^k b_R(k)$ and $c_{k_0+1}(-k) = w^k b_L(k)$, yielding the exact polynomial identity (free of $|w|$ division and square roots):
 \begin{align}\label{eq:2jump_id}
   \re\langle G_{k_0+1}, T_1\rangle + \re\langle G_{k_0}, T_2\rangle
   &= \re\big(t_1(0) + t_1(1) + t_2(0) + t_2(1)\big) + \re\big((t_1(-1) + t_2(2))\, w\big) \nonumber\\
   &\quad + \sum_{k=2}^{K} \re\!\Big(\big(t_1(k) + t_2(k+1)\,w^k\big)\, b_R(k)\Big) \nonumber\\
   &\quad + \sum_{k=2}^{K} \re\!\Big(\big(t_1(-k)\,w^k + t_2(-(k-1))\big)\, b_L(k)\Big),
 \end{align}
-where we adopt the inner-product convention $\langle G, T\rangle = \sum_k c(k) t(k)$ (identifying $t(k)$ with $\overline{t_k}$). Whenever $w \in D(w_c, r_w)$, $b_R(k) \in D(c_R(k), r_R(k))$, and $b_L(k) \in D(c_L(k), r_L(k))$, expanding $w^k \in D(w_c^k, R_k)$ yields an exact rational lower bound $\mathrm{LB} \le \re\langle G_{k_0+1}, T_1\rangle + \re\langle G_{k_0}, T_2\rangle$. If $\mathrm{LB} > \gamma_0(U_1 + U_2)$, then~\eqref{eq:contra} is impossible on that region.
+under the uniform pairing convention~\eqref{eq:duality}. Whenever $w \in D(w_c, r_w)$, $b_R(k) \in D(c_R(k), r_R(k))$, and $b_L(k) \in D(c_L(k), r_L(k))$, expanding $w^k \in D(w_c^k, R_k)$ yields an exact rational lower bound $\mathrm{LB} \le \re\langle G_{k_0+1}, T_1\rangle + \re\langle G_{k_0}, T_2\rangle$. If $\mathrm{LB} > \gamma_0(U_1 + U_2)$, then~\eqref{eq:contra} is impossible on that region.
 \end{theorem}
 
 \begin{proof}
@@ -350,23 +370,70 @@ Let $B(u_c, h_u)$ be a dyadic box with circumradius $r_u \ge \sqrt{2}\,h_u$, rad
 \end{enumerate}
 \end{lemma}
 
-In \texttt{cert/pillar4\_L2.json.gz}, we partition $[-1,1]\times[0,1]$ via an exact dyadic quadtree (area $=2$): $89$ boxes are eliminated by Parseval or a $48$-polynomial midpoint $3$-term bank (\texttt{mid3\_bank}), leaving $213$ alive $h=1/32$ boxes. On every alive box we refute both cases:
+In \texttt{cert/pillar4\_L2.json.gz}, we partition $[-1,1]\times[0,1]$ via an exact dyadic quadtree (area $=2$): $89$ boxes are eliminated by Parseval or a $48$-polynomial midpoint $3$-term bank (\texttt{mid3\_bank}), leaving $213$ alive $h=1/32$ boxes. Table~\ref{tab:profiles} specifies the complete top-level boundary profile hierarchy (\texttt{ANY\_ND}, \texttt{ANY\_DOUB}, \texttt{ANY\_ALL}) and its exact rational partition cuts, enabling direct audit of partition completeness.
+
+\begin{table}[ht]
+\centering
+\caption{Complete boundary profile hierarchy in Pillar~4 (\texttt{cert/pillar4\_L2.json.gz}). Each row lists the exact partition condition and certified radial caps $r_k \ge |b(k)|$ ($k=2,3,4,5$). The tripling tiers \texttt{T\_loA1}, \texttt{T\_loB1}, \texttt{T\_loB2}, \texttt{T\_h2a}--\texttt{T\_h4} further subdivide into the $8$ Pythagorean sectors of Lemma~\ref{lem:tripling_sec} and algebraic $2$-disc covers of $b(3)$.}
+\label{tab:profiles}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllcccc@{}}
+\toprule
+Profile & Parent & Exact Partition Condition & $r_2$ & $r_3$ & $r_4$ & $r_5$ \\
+\midrule
+\texttt{ANY\_ND} & root & All non-doubling ($q \neq 2p$) & $0.148930$ & $0.104931$ & $0.143876$ & $0.104112$ \\
+\texttt{G\_std} & \texttt{ANY\_ND} & $(p,q) \notin \{(1,3),(2,3),(1,4)\}$ & $0.148930$ & $0.069556$ & $0.045912$ & $0.104112$ \\
+\texttt{GenA} & \texttt{G\_std} & $|u| \le u_G := 9/20 = 0.45$ & $0.148930$ & $0.069556$ & $0.045912$ & $0.041006$ \\
+\texttt{GenB} & \texttt{G\_std} & $|u| > 9/20$ ($|uv| \le u_G(S_{uv}-u_G)$) & $0.144823$ & $0.069556$ & $0.045912$ & $0.104112$ \\
+\texttt{G\_2314} & \texttt{ANY\_ND} & $(p,q) \in \{(2,3),(1,4)\}$ & $0.138499$ & $0.083269$ & $0.047908$ & $0.104112$ \\
+\texttt{P14} & \texttt{G\_2314} & $(1,4)$ & $0.138499$ & $0.071283$ & $0.047908$ & $0.104112$ \\
+\texttt{P23\_lo} & \texttt{G\_2314} & $(2,3)$, $|b(2)| \le 0.115$ & $0.115000$ & $0.083269$ & $0.047908$ & $0.104112$ \\
+\texttt{P23\_hi} & \texttt{G\_2314} & $(2,3)$, $|b(2)| > 0.115$ (cubic Bern.) & $0.138499$ & $0.061850$ & $0.047908$ & $0.104112$ \\
+\texttt{T\_lo} & \texttt{ANY\_ND} & $(1,3)$, $|b(2)| \le 0.12$ & $0.120000$ & $0.104931$ & $0.143876$ & $0.042824$ \\
+\texttt{T\_loA0} & \texttt{T\_lo} & $|u| \le 0.34$ & $0.120000$ & $0.084966$ & $0.039304$ & $0.007591$ \\
+\texttt{T\_loA1/B1/B2} & \texttt{T\_lo} & $|u|$ cuts $0.40, 0.46, u_{13}$ & $0.120000$ & $0.104931$ & $0.143876$ & $0.042824$ \\
+\texttt{T\_hi} & \texttt{ANY\_ND} & $(1,3)$, $|b(2)| > 0.12$ & $0.140206$ & $0.104931$ & $0.143876$ & $0.042824$ \\
+\texttt{T\_h1} & \texttt{T\_hi} & $|u| \le 0.36$ (cubic Bern.) & $0.140206$ & $0.067770$ & $0.046656$ & $0.009541$ \\
+\texttt{T\_h2a/2b/3/4} & \texttt{T\_hi} & $|u|$ cuts $0.395, 0.43, 0.47, u_{13}$ & $0.140206$ & $0.104931$ & $0.143876$ & $0.042824$ \\
+\midrule
+\texttt{ANY\_DOUB} & root & Doubling $(1,2)$ (\eqref{eq:doubling_caps}, \eqref{eq:doub_b2_caps}) & $0.318161$ & $0.263896$ & $0.070022$ & --- \\
+\texttt{ANY\_ALL} & root & $\max(\texttt{ANY\_ND}, \texttt{ANY\_DOUB})$ ($K \le 4$) & $0.318161$ & $0.263896$ & $0.143876$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On every alive box we refute both cases:
 \begin{enumerate}[label=(\alph*),leftmargin=2em]
-  \item \textbf{Non-doubling $+$ Non-doubling (\texttt{nd\_box\_certs}, $K=5$):} We construct a complete hierarchical partition tree of all non-doubling boundaries rooted at \texttt{ANY\_ND} $\to$ \{\texttt{G\_std}, \texttt{G\_2314}, \texttt{T\_lo}, \texttt{T\_hi}\}, refined by $|u|$ cuts (with exact cubic Bernstein positivity certifying $2(R u^2 - u^3 - z u) \le B$ on each tier: $b_{3,23,\mathrm{hi}} \le 0.06185$, $b_{3,\mathrm{Th1}} \le 0.06777$, $b_{3,\mathrm{Th2a}} \le 0.07987$, $b_{3,\mathrm{Th2b}} \le 0.09085$, $b_{3,\mathrm{Th3}} \le 0.10134$), and in the tiny hot zone near $w \approx -5/16$ into the $8$ exact Pythagorean tripling sectors and algebraic 2-disc covers of Lemma~\ref{lem:tripling_sec}. Exactly $205/213$ boxes close at $h=1/32$ as a single \texttt{ANY\_ND} leaf, and all $213/213$ boxes close completely using only $116$ unique $M=192$ two-jump witnesses.
-  \item \textbf{Any-Left $+$ Doubling-Right (\texttt{doub\_box\_certs}):} By holomorphic inversion symmetry ($L \leftrightarrow R$ fixing $w$), any $L=2$ chain with at least one doubling boundary may be oriented with Doubling on the right. Using the tight Pillar~2 doubling caps~\eqref{eq:doubling_caps} ($|b(2)|\le 0.31816$, $|b(3)|\le 0.26390$, $|b(4)|\le 0.07002$), each of the $213$ boxes closes either as a single \texttt{ANY\_DOUB} $\times$ \texttt{ANY\_ALL} two-jump leaf or by splitting into (4A) \texttt{ND-Left $+$ Doubling-Right} and (4B) \texttt{Doubling-Left $+$ Doubling-Right}. Outside the central core, (4A) and (4B) close via two-jump duality with symmetric elimination (\texttt{dd\_sym\_elim} / \texttt{dd\_sym\_elim\_c}); across the hardest core near $w \approx -1/3$, (4A) closes via the $T_3 \equiv 0$ three-jump specialization of Theorem~\ref{thm:4jump} and Lemma~\ref{lem:polar} over the 2-root $u_R$ quadtree (\texttt{nd\_3jump\_tree}), and (4B) closes completely via the full Polar-Grouped Four-Jump Coupled Duality over the 2-root upper-triangular $(u_R, u_L)$ quadtree (\texttt{dd\_4jump\_tree}), requiring zero 4D $(u,v)$ grids. Across both~(a) and~(b), all $213/213$ boxes close using $860$ unique two-jump witnesses, $481$ unique three-jump witnesses ($10{,}892$ leaves), and $18{,}041$ unique four-jump witnesses ($444{,}307$ leaves), all certified at $M=192$ ($40{,}278$ ND leaves and $485{,}734$ Doubling leaves in total).
+  \item \textbf{Non-doubling $+$ Non-doubling (\texttt{nd\_box\_certs}, $K=5$):} Using the exact partition tree of Table~\ref{tab:profiles} (with exact cubic Bernstein positivity certifying $2(R u^2 - u^3 - z u) \le B$ on each tier: $b_{3,23,\mathrm{hi}} \le 0.06185$, $b_{3,\mathrm{Th1}} \le 0.06777$, $b_{3,\mathrm{Th2a}} \le 0.07987$, $b_{3,\mathrm{Th2b}} \le 0.09085$, $b_{3,\mathrm{Th3}} \le 0.10134$), and in the hot zone near $w \approx -5/16$ refining into the $8$ exact Pythagorean tripling sectors and algebraic 2-disc covers of Lemma~\ref{lem:tripling_sec}, $205/213$ boxes close at $h=1/32$ as a single \texttt{ANY\_ND} leaf, and all $213/213$ boxes close completely using $116$ unique $M=192$ two-jump witnesses.
+  \item \textbf{Any-Left $+$ Doubling-Right (\texttt{doub\_box\_certs}):} By holomorphic inversion symmetry ($L \leftrightarrow R$ fixing $w$), any $L=2$ chain with at least one doubling boundary may be oriented with Doubling on the right. Using the tight Pillar~3 doubling caps~\eqref{eq:doubling_caps}--\eqref{eq:doub_b2_caps} (\texttt{ANY\_DOUB} and \texttt{ANY\_ALL} in Table~\ref{tab:profiles}), each of the $213$ boxes closes either as a single \texttt{ANY\_DOUB} $\times$ \texttt{ANY\_ALL} two-jump leaf or by splitting into (4A) \texttt{ND-Left $+$ Doubling-Right} and (4B) \texttt{Doubling-Left $+$ Doubling-Right}. Outside the central core, (4A) and (4B) close via two-jump duality with symmetric elimination (\texttt{dd\_sym\_elim} / \texttt{dd\_sym\_elim\_c}); across the hardest core near $w \approx -1/3$, (4A) closes via the $T_3 \equiv 0$ three-jump specialization of Theorem~\ref{thm:4jump} and Lemma~\ref{lem:polar} over the 2-root $u_R$ quadtree (\texttt{nd\_3jump\_tree}), and (4B) closes completely via the full Polar-Grouped Four-Jump Coupled Duality over the 2-root upper-triangular $(u_R, u_L)$ quadtree (\texttt{dd\_4jump\_tree}), requiring zero 4D $(u,v)$ grids. Across both~(a) and~(b), all $213/213$ boxes close using $860$ unique two-jump witnesses, $481$ unique three-jump witnesses ($10{,}892$ leaves), and $18{,}041$ unique four-jump witnesses ($444{,}307$ leaves), all certified at $M=192$ ($40{,}278$ ND leaves and $485{,}734$ Doubling leaves in total).
 \end{enumerate}
 
 \section{Pillar 5: Multi-Stage Directed Transition-Graph Disc-8 Contraction (\texorpdfstring{$L \ge 3$}{L>=3} and Infinite Chains)}\label{sec:pillar5}
 
 Any maximal $1$-step chain of length $L \ge 3$ (or any bi-infinite, right-infinite, or left-infinite $1$-step chain) yields a sequence of transition ratios $z_t = c_t(2) = c_{t+1}(-1) \in [-1,1]^2$ with at least two consecutive transition ratios $(z_t, z_{t+1})$ linked by the Newton-tail recurrence~\eqref{eq:newton_rec}.
 
-We partition $[-1,1]^2$ via an exact full-plane dyadic quadtree (area $=4$): $175$ boxes are pruned by Parseval or \texttt{mid3\_bank}, leaving $423$ alive $h=1/32$ boxes. Define a finite directed transition graph $G = (V, E, \mathrm{sok}, \mathrm{eok})$ whose vertices $i \in V$ are the alive boxes $B_i$, directed edges $(i,j) \in E$ encode feasible consecutive transitions $(z_t, z_{t+1}) \in B_i \times B_j$, and boundary predicates $\mathrm{sok}(i)$ (resp.\ $\mathrm{eok}(i)$) record whether $B_i$ can begin (resp.\ end) a chain after a non-doubling boundary (unified caps $R_z = 0.14893$, $R_{b3} = 0.10493$, $R_{b4} = 0.14388$) or any of the $298$ coupled doubling clusters \texttt{coarse\_full}.
+We partition $[-1,1]^2$ via an exact full-plane dyadic quadtree (area $=4$): $175$ boxes are pruned by Parseval or \texttt{mid3\_bank}, leaving $423$ alive $h=1/32$ boxes. Define a finite directed transition graph $G = (V, E, \mathrm{sok}, \mathrm{eok})$ whose vertices $i \in V$ are the alive boxes $B_i = B(z_i, h)$ enclosed in discs $D(z_i, r_F)$ ($r_F \ge \sqrt{2}\,h$), directed edges $(i,j) \in E$ encode feasible consecutive transitions $(z_t, z_{t+1}) \in B_i \times B_j$ (initialized to $r_{\min}(B_i)^2 + r_{\min}(B_j)^2 \le P_{\lim}$ and pruned in Round~0 by $4$-term polynomials \texttt{bank\_r0}), and boundary predicates are defined explicitly by
+\[
+  \mathrm{sok}(i) \;:=\; \mathrm{sok}_{\mathrm{nt}}(i) \vee \bigvee_{c=1}^{298} \mathrm{doub}_L(c, i), \qquad
+  \mathrm{eok}(i) \;:=\; \mathrm{eok}_{\mathrm{nt}}(i) \vee \bigvee_{c=1}^{298} \mathrm{doub}_R(c, i),
+\]
+where $\mathrm{sok}_{\mathrm{nt}}(i)$ (resp.\ $\mathrm{eok}_{\mathrm{nt}}(i)$) is true unless $B_i$ is refuted after (resp.\ before) a non-doubling boundary with unified Pillar~2 caps $R_z = 0.148930$, $R_{b3} = 0.104931$, $R_{b4} = 0.143876$, and $\mathrm{doub}_L(c,i)$ (resp.\ $\mathrm{doub}_R(c,i)$) is true unless $B_i$ is refuted when coupled to the $c$-th coarse doubling cluster $(z_c, R_{z,c}, u_c^2, R_{u^2,c}) \in \texttt{coarse\_full}$ ($298$ clusters from Pillar~3).
+
+In each Disc-8 round, writing $D_i^{(k)} := D(z_i, r_F)^k$ ($k=2,3$) for exact interval disc powers, we certify four rational disc enclosures $c_{-2}(i), c_{+3}(i), c_{-3}(i), c_{+4}(i)$ for every $i \in V$ satisfying the exact Newton-tail containment inclusions:
+\begin{align}\label{eq:disc8_prop}
+  c_{-2}(i) &\;\supseteq\; \bigcup_{(p,i)\in E} B_p\,D_i^{(2)} \;\cup\; \big(\mathbf{1}_{\mathrm{sok}_{\mathrm{nt}}(i)}\,D(0,R_z)\,D_i^{(2)}\big) \;\cup\; \bigcup_{\mathrm{doub}_L(c,i)} D(z_c, R_{z,c})\,D_i^{(2)}, \nonumber\\
+  c_{+3}(i) &\;\supseteq\; \bigcup_{(i,q)\in E} B_q\,D_i^{(2)} \;\cup\; \big(\mathbf{1}_{\mathrm{eok}_{\mathrm{nt}}(i)}\,D(0,R_z)\,D_i^{(2)}\big) \;\cup\; \bigcup_{\mathrm{doub}_R(c,i)} D(z_c, R_{z,c})\,D_i^{(2)}, \nonumber\\
+  c_{-3}(i) &\;\supseteq\; \bigcup_{(p,i)\in E} c_{-2}(p)\,D_i^{(3)} \;\cup\; \big(\mathbf{1}_{\mathrm{sok}_{\mathrm{nt}}(i)}\,D(0,R_{b3})\,D_i^{(3)}\big) \;\cup\; \bigcup_{\mathrm{doub}_L(c,i)} D(u_c^2, R_{u^2,c})\,D_i^{(3)}, \nonumber\\
+  c_{+4}(i) &\;\supseteq\; \bigcup_{(i,q)\in E} c_{+3}(q)\,D_i^{(3)} \;\cup\; \big(\mathbf{1}_{\mathrm{eok}_{\mathrm{nt}}(i)}\,D(0,R_{b3})\,D_i^{(3)}\big) \;\cup\; \bigcup_{\mathrm{doub}_R(c,i)} D(u_c^2, R_{u^2,c})\,D_i^{(3)}.
+\end{align}
+By~\eqref{eq:newton_rec}, every valid chain passing through edge $(i,j)$ has $c_t(-2) \in c_{-2}(i)$, $c_t(-3) \in c_{-3}(i)$, $c_t(3) \in c_{+3}(j)$, and $c_t(4) \in c_{+4}(j)$, enabling exact $8$-term elimination over keys $\{-3,-2,-1,0,1,2,3,4\}$.
 
 \begin{theorem}[Directed Transition-Graph Contraction Soundness]\label{thm:graph}
 Suppose a directed transition graph $G^{(0)}$ over-approximates all feasible transitions and boundaries. Iteratively apply:
 \begin{enumerate}[label=(\alph*),leftmargin=2em]
   \item \textbf{Degree pruning:} Keep $(i,j) \in E$ iff $((\exists p,\, (p,i)\in E) \vee \mathrm{sok}(i))$ and $((\exists q,\, (j,q)\in E) \vee \mathrm{eok}(j))$.
-  \item \textbf{Exact Disc-8 Newton-tail propagation:} For each vertex $i$, compute exact rational disc enclosures $c_{-2}(i), c_{+3}(i), c_{-3}(i), c_{+4}(i)$ enclosing all images under~\eqref{eq:newton_rec} of surviving predecessors/successors and surviving boundaries.
+  \item \textbf{Exact Disc-8 Newton-tail propagation:} Certify rational discs $c_{-2}(i), c_{+3}(i), c_{-3}(i), c_{+4}(i)$ obeying~\eqref{eq:disc8_prop}.
   \item \textbf{$8$-term elimination:} Remove any edge $(i,j)$ or boundary coupling refuted by an exact-$\Q$ $8$-term trigonometric polynomial (keys $\{-3,-2,-1,0,1,2,3,4\}$) over the propagated discs.
   \item \textbf{Adaptive subdivision:} Replace surviving vertices by their $4$ dyadic sub-boxes of half-width $h/2$ and repeat.
 \end{enumerate}
@@ -377,12 +444,24 @@ Every valid finite chain of length $L \ge 3$ (at least $1$ edge in $G$) and ever
 Formalized in full generality in \texttt{Erdos513/\allowbreak AnalyticReductions.lean} via the four preservation theorems \texttt{pruneStep\_\allowbreak preserves\_\allowbreak finite}, \texttt{pruneStep\_\allowbreak preserves\_\allowbreak inf}, \texttt{pruneStep\_\allowbreak preserves\_\allowbreak right\_\allowbreak inf}, and \texttt{pruneStep\_\allowbreak preserves\_\allowbreak left\_\allowbreak inf}, together with \texttt{empty\_\allowbreak graph\_\allowbreak no\_\allowbreak chains}.
 \end{proof}
 
-In \texttt{cert/pillar5\_graph.json}, three adaptive stages with $999$ total unique rational polynomials collapse the transition graph completely to zero edges:
-\begin{itemize}[leftmargin=2em,itemsep=1pt]
-  \item \textbf{Stage 1 ($h=1/32$):} $423$ boxes $\xrightarrow{\text{R0 + 7 Disc-8 rounds}}$ $74$ surviving boxes.
-  \item \textbf{Stage 2 ($h=1/64$):} $296$ subdivided boxes $\xrightarrow{\text{R0 + 7 Disc-8 rounds}}$ $4$ surviving boxes ($7$ edges, $0$ non-doubling boundary nodes).
-  \item \textbf{Stage 3 ($h=1/128$):} $16$ subdivided boxes $\xrightarrow{\text{R0 + 2 Disc-8 rounds}}$ $\mathbf{0}$ \textbf{surviving edges} (and $0$ surviving nodes).
-\end{itemize}
+Table~\ref{tab:pillar5} records the stage-by-stage and round-by-round contraction in \texttt{cert/pillar5\_\allowbreak graph.json} ($999$ unique rational polynomials in total). After Stage~2, only the four $h=1/64$ boxes centered at $(-15/64,-13/64)$, $(-19/64,-11/64)$, $(-17/64,-13/64)$, and $(-21/64,-13/64)$ survive (with $7$ edges and $0$ non-doubling boundary nodes); subdividing them into $16$ boxes of half-width $h=1/128$ in Stage~3 eliminates all remaining edges in two Disc-8 rounds ($233 + 23$ edge kills).
+
+\begin{table}[ht]
+\centering
+\caption{Three-stage adaptive Disc-8 contraction in Pillar~5 (\texttt{cert/pillar5\_graph.json}, $999$ unique polynomials).}
+\label{tab:pillar5}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+Stage & $h$ & $N$ & R0 Edges & R0 ND & R0 Doub & Disc-8 Edge Kills by Round & Surv.\ Nodes \\
+\midrule
+$1$ & $1/32$ & $423$ & $129{,}186$ & $339$ & $111{,}905$ & $5633, 956, 344, 118, 5, 59, 0$ & $74$ \\
+$2$ & $1/64$ & $296$ & $49{,}353$ & $151$ & $65{,}845$ & $35859, 1987, 267, 56, 20, 7, 0$ & $4$ \\
+$3$ & $1/128$ & $16$ & $0$ & $8$ & $3{,}930$ & $233, 23$ & $\mathbf{0}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 Combine Theorems~\ref{thm:pillar1}, \ref{thm:Q_duality}, \ref{thm:L1}, \ref{thm:2jump}, \ref{thm:4jump}, and~\ref{thm:graph}. Every jump-step sequence of a transcendental entire function obeying~\eqref{eq:contra} must produce a maximal $1$-step run of length $L \in \{1, 2, 3, \dots, \infty\}$ with certified boundaries; $L=1$ is refuted by Pillar~3, $L=2$ by Pillar~4, and $L \ge 3$ or $L = \infty$ by Pillar~5. Contradiction.
@@ -402,13 +481,35 @@ where the exact arc-average of $|T(\theta)|^2$ is
 \]
 We enclose $\pi$ to width $< 3 \times 10^{-21}$ via Machin's identity $\pi/4 = 4\arctan(1/5) - \arctan(1/239)$ ($12$ alternating terms), evaluate $\cos, \sin, \operatorname{sinc}$ via alternating Taylor enclosures, and outward-round all tables to integer multiples of $D^{-1} = 2^{-20}$. Selecting $w_j \approx \sqrt{A_j(T)}$ recovers sharp $L^1$ bounds while keeping all arithmetic strictly inside $\Q$.
 
-Every certificate is verified independently by four distinct engines (Table~\ref{tab:manifest}):
+Every certificate is verified independently by four distinct engines (Tables~\ref{tab:scope} and~\ref{tab:manifest}), all archived and reproducibly tested under continuous integration at \url{https://github.com/lluiseriksson/erdos513-maxterm-transition-duality} (commit \texttt{a9c285d}, GitHub Actions run \texttt{48725878331}, all four jobs green):
 \begin{enumerate}[leftmargin=2em,itemsep=2pt]
-  \item \textbf{Zero-Float Stdlib Verifier (\texttt{verify\_zero\_float.py}):} Uses exclusively \texttt{gzip}, \texttt{json}, \texttt{sys}, \texttt{os}, \texttt{hashlib}, \texttt{fractions.Fraction}, and integer \texttt{math.\{gcd,lcm,isqrt\}}. Passes a strict AST audit of $(0,0,0,0)$ (zero float literals, zero \texttt{float()}/\texttt{complex()} calls, zero floating-point imports/attributes) and re-checks every inequality, Bernstein polynomial, Pythagorean circle, quadtree area/disjointness, disc enclosure, $L=1$/$L=2$ leaf (including all $2$-, $3$-, and $4$-jump witnesses and polar sign-grouping bounds), and Pillar~5 round from raw definitions.
-  \item \textbf{Independent 35-dps Interval Verifier (\texttt{verify\_mpmath\_iv.py}):} Independently re-verifies all $Q_4/Q_5$ positivity via Mean-Value centered-form intervals with adaptive bisection, all unique polynomial $L^1$ norms (including all $860$ two-jump, $481$ three-jump, and $18{,}041$ four-jump witnesses), and all $L=1$, $L=2$, and Pillar~5 inequalities using $35$-digit \texttt{mpmath.iv} interval arithmetic with zero shared trigonometric code.
-  \item \textbf{Adversarial Mutation Suite (\texttt{tests/test\_adversarial.py}):} Passes \texttt{pytest -W error} with $16$ tests: AST $(0,0,0,0)$ audit, full positive verification, and $14$ negative mutation controls (tampered $\beta_0$, perturbed $Q_5$ Bernstein coefficient, dropped \texttt{pyth28} vector, tampered tripling $\re(b(3))$ bound, tampered $L=1$ $L^1$ bound, shrunk doubling cluster radius, dropped $L=1$ pair, dropped $L=2$ quadtree box, tampered cubic Bernstein cap, tampered 2-jump $L^1$ bound, dropped ND profile child, dropped Pillar~5 Stage~3 kill, tampered Pillar~1 monotone $|w|$ cap, and tampered 4-jump $L^1$ bound)---every mutation is rejected.
-  \item \textbf{Pure-Kernel Lean~4.36.0 Formalization (\texttt{lean\_verify/}):} Standalone \texttt{Init}-only Lean~4.36.0 library built with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{Classical.choice}, and zero \texttt{native\_decide} (\texttt{AuditAxioms.lean} confirms zero \texttt{sorryAx}, zero \texttt{Classical.choice}, zero \texttt{Lean.ofReduceBool}, and zero \texttt{Lean.trustCompiler}). Formalizes AM--GM soundness, Bernstein positivity, algebraic truncated-disc secant lemma, triple-angle cubic monotonicity, AM--GM polar unit-vector difference and polar sign-grouping bounds (\texttt{unit\_vec\_\allowbreak diff\_\allowbreak amgm}, \texttt{polar\_scale\_\allowbreak group\_lb}), unilateral step reduction, exact doubling identity, Newton-tail recurrence, polynomial two-jump duality, directed transition-graph contraction soundness (\texttt{empty\_graph\_\allowbreak no\_chains}), dyadic quadtree coverage, and pure-kernel \texttt{decide} checks of all Pythagorean circles, all four $Q_4/Q_5$ piecewise Bernstein + $\psi$-supremum certificates, all five cubic Bernstein caps, the complete $M=96$ exact AM--GM proof of $L=1$ (\texttt{non2+non2}), quadtree areas, and Stage~3 collapse to $0$ edges.
+  \item \textbf{Zero-Float Stdlib Verifier (\texttt{verify\_zero\_float.py}, CI \texttt{9m15s}):} Uses exclusively \texttt{gzip}, \texttt{json}, \texttt{sys}, \texttt{os}, \texttt{hashlib}, \texttt{fractions.Fraction}, and integer \texttt{math.\{gcd,lcm,isqrt\}}. Passes a strict AST audit of $(0,0,0,0)$ (zero float literals, zero \texttt{float()}/\texttt{complex()} calls, zero floating-point imports/attributes) and re-checks every inequality, Bernstein polynomial, Pythagorean circle, quadtree area/disjointness, disc enclosure, $L=1$/$L=2$ leaf (including all $2$-, $3$-, and $4$-jump witnesses and polar sign-grouping bounds), and Pillar~5 round from raw definitions.
+  \item \textbf{Independent 35-dps Interval Verifier (\texttt{verify\_mpmath\_iv.py}, CI \texttt{7m54s}):} Independently re-verifies all $Q_4/Q_5$ positivity via Mean-Value centered-form intervals with adaptive bisection, all unique polynomial $L^1$ norms (including all $860$ two-jump, $481$ three-jump, and $18{,}041$ four-jump witnesses), and all $L=1$, $L=2$, and Pillar~5 inequalities using $35$-digit \texttt{mpmath.iv} interval arithmetic with zero shared trigonometric code.
+  \item \textbf{Adversarial Mutation Suite (\texttt{tests/test\_adversarial.py}, CI \texttt{4m19s}):} Passes \texttt{pytest -W error} with $16$ tests: AST $(0,0,0,0)$ audit, full positive verification, and $14$ negative mutation controls (tampered $\beta_0$, perturbed $Q_5$ Bernstein coefficient, dropped \texttt{pyth28} vector, tampered tripling $\re(b(3))$ bound, tampered $L=1$ $L^1$ bound, shrunk doubling cluster radius, dropped $L=1$ pair, dropped $L=2$ quadtree box, tampered cubic Bernstein cap, tampered 2-jump $L^1$ bound, dropped ND profile child, dropped Pillar~5 Stage~3 kills, tampered Pillar~1 monotone $|w|$ cap, and tampered 4-jump $L^1$ bound)---every mutation is rejected.
+  \item \textbf{Pure-Kernel Lean~4.36.0 Formalization (\texttt{lean\_verify/}, CI \texttt{31s}):} Standalone \texttt{Init}-only Lean~4.36.0 library built with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{Classical.choice}, and zero \texttt{native\_decide} (\texttt{AuditAxioms.lean} confirms $16/16$ audited theorems depend only on \texttt{[propext]} or \texttt{[propext, Quot.sound]}, with zero \texttt{sorryAx}, zero \texttt{Classical.choice}, zero \texttt{Lean.ofReduceBool}, and zero \texttt{Lean.trustCompiler}). Because \texttt{lean\_verify/} is \texttt{Init}-only (zero Mathlib dependency), it does \emph{not} formalize the classical complex-analytic reduction from entire functions ($L^1$--$L^\infty$ duality, Parseval, Cauchy integrals), which is proved conventionally in Sections~\ref{sec:pillar1}--\ref{sec:pillar5}; instead, it formally machine-checks the algebraic inequalities, combinatorial graph-pruning soundness theorems, and kernel-\texttt{decide} certificates summarized in Table~\ref{tab:scope}.
 \end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{Explicit verification and formalization scope across all proof components.}
+\label{tab:scope}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Proof Component & Conventional & Exact-$\Q$ + \texttt{mpmath.iv} & Lean~4.36.0 (\texttt{Init}-only) \\
+\midrule
+Entire-function reduction, Parseval, $L^1$--$L^\infty$ duality & Sec.~\ref{sec:pillar1} & --- & --- \\
+Jump-step trichotomy \& mixed monotone closure & Thm.~\ref{thm:pillar1} & Pillar~1 cert & Unilateral step lemma \\
+AM--GM, Bernstein, secant, triple-angle, Lem.~\ref{lem:polar} & Sec.~\ref{sec:pillar2}, \ref{sec:pillar4}, \ref{sec:verify} & Used throughout & Proved (\texttt{RatArith.lean}) \\
+Pythagorean circles, $Q_4/Q_5$ \& cubic Bernstein & Sec.~\ref{sec:pillar2}, \ref{sec:pillar4} & Full check & Kernel \texttt{decide} \\
+Pillar~2 hard pairs ($35$), Tripling sectors & Sec.~\ref{sec:pillar2} & Full check & Sector cubes \& circles \\
+Pillar~3 doubling 4D ($5{,}762$ boxes) \& $L=1$ & Sec.~\ref{sec:pillar3} & Full check & \texttt{non2+non2} $M=96$ \texttt{decide} \\
+Pillar~4 $L=2$ quadtree \& 2/3/4-jump ($526{,}012$ leaves) & Sec.~\ref{sec:pillar4} & Full check & Area $=2$ \& 2-jump id. \\
+Pillar~5 Disc-8 graph soundness \& Stage~3 ($0$ edges) & Sec.~\ref{sec:pillar5} & Full 3-stage check & Proved + Stage~3 \texttt{decide} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[ht]
 \centering
@@ -438,14 +539,22 @@ While our framework closes $B \le 121/200 = 0.60500$ cleanly without quadruples,
 \section{Worked Hand-Verifiable Examples}\label{app:worked}
 
 \subsection{Explicit \texorpdfstring{$L = 1$}{L=1} (\texttt{non2+non2}) Single-Polynomial Proof}
-Let $c = 23/64$ and $T_{\mathrm{sym}}(\theta) = 1 + e^{-i\theta} + \frac{23}{64} e^{i\theta} + \frac{23}{64} e^{-2i\theta}$. Using $c_k(0)=c_k(1)=1$ and $|c_k(-1)|, |c_k(2)| \le M_{\mathrm{non2}} \le 0.148930$,
+Let $c = 23/64$ and $T_{\mathrm{sym}}(\theta) = \frac{23}{64} e^{-i\theta} + 1 + e^{i\theta} + \frac{23}{64} e^{2i\theta}$. Under the pairing convention~\eqref{eq:duality}, using $c_k(0)=c_k(1)=1$ and $|c_k(-1)|, |c_k(2)| \le M_{\mathrm{non2}} \le 0.148930$,
 \[
   \re\langle G_k, T_{\mathrm{sym}}\rangle \;\ge\; 2 - 2\cdot\frac{23}{64}\cdot 0.148930 \;=\; 2 - 0.1070434375 \;=\; 1.8929565625.
 \]
-Meanwhile, $|T_{\mathrm{sym}}(\theta)|^2 = \frac{4625}{2048} + \frac{713}{256}\cos\theta + \frac{23}{16}\cos 2\theta + \frac{529}{2048}\cos 3\theta$. Evaluating~\eqref{eq:amgm} at $M=96$ with outward-rounded $D=2^{20}$ tables and the $96$ rational weights in \texttt{cert/pillar3\_L1.json} gives $U_{\mathrm{sym}} \le 1.132200$, so $\gamma_0 U_{\mathrm{sym}} \le \frac{200}{121} \cdot 1.132200 = 1.871405 < 1.892956$, yielding a strict positive margin of $+0.02155$ (and verified inside Lean~4's kernel by \texttt{decide}).
+Expanding $|T_{\mathrm{sym}}(\theta)|^2 = (2 + 2c^2) + (2 + 4c)\cos\theta + 4c\cos 2\theta + 2c^2\cos 3\theta$ gives the exact rational Fourier expansion
+\[
+  |T_{\mathrm{sym}}(\theta)|^2 \;=\; \frac{4625}{2048} + \frac{55}{16}\cos\theta + \frac{23}{16}\cos 2\theta + \frac{529}{2048}\cos 3\theta.
+\]
+Evaluating~\eqref{eq:amgm} at $M=96$ with outward-rounded $D=2^{20}$ tables and the $96$ rational weights in \texttt{cert/pillar3\_L1.json} yields $U_{\mathrm{sym}} \le 1.123878$, so $\gamma_0 U_{\mathrm{sym}} \le \frac{200}{121}\cdot 1.123878 = 1.857649 < 1.892956$, giving a strict positive margin of $+0.035307$ (and verified inside Lean~4's kernel by \texttt{decide}).
 
 \subsection{Pythagorean Tripling Triple-Angle and Secant Identities}
-For $e_1 = (260/269, 69/269)$, $260^2 + 69^2 = 67600 + 4761 = 72361 = 269^2$, so $|e_1| = 1$ exactly, and $v_1 = e_1^3 = (\frac{13850420}{19465109}, \frac{13667451}{19465109})$ has $\arg(v_1) \approx 44.595^\circ$. If $\cos(3\delta) \ge \frac{92}{100}$ with $|\delta| \le \pi/6$, evaluating $4c^3 - 3c$ at $c = 991/1000$ yields
+For $e_1 = (260/269, 69/269)$, $260^2 + 69^2 = 67600 + 4761 = 72361 = 269^2$, so $|e_1| = 1$ exactly, and
+\[
+  v_1 \;=\; e_1^3 \;=\; \left(\frac{260^3 - 3\cdot 260\cdot 69^2}{269^3},\; \frac{3\cdot 260^2\cdot 69 - 69^3}{269^3}\right) \;=\; \left(\frac{13{,}862{,}420}{19{,}465{,}109},\; \frac{13{,}664{,}691}{19{,}465{,}109}\right)
+\]
+has $\arg(v_1) \approx 44.588^\circ$ (matching \texttt{cert/pillar2.json} and Lean's \texttt{tripling\_cubes\_certified} identically). If $\cos(3\delta) \ge \frac{92}{100}$ with $|\delta| \le \pi/6$, evaluating $4c^3 - 3c$ at $c = 991/1000$ yields
 \[
   4\left(\frac{991}{1000}\right)^3 - 3\left(\frac{991}{1000}\right) \;=\; \frac{919969084}{1000000000} \;<\; \frac{92}{100},
 \]
@@ -474,7 +583,22 @@ In the doubling--doubling core near $w_c = -1/3$, two-jump coupling leaves $v_R 
 \]
 where the bracket is completely independent of $u_R$, and the $n = 1$ bracket multiplying $u_L v_L$ is completely independent of $u_L$. Choosing $t_2(1) \approx -t_0(2) - t_1(3)w_c^2$ annihilates $v_R$ identically without branching on $v_R$ at all, while Lemma~\ref{lem:polar}(b) collapses the leading $(t_2(0)+t_2(2))u_R - \gamma_0|u_R|U_2$ bracket to $|u_R| = r_{\max}$ with zero radial error. Consequently, the entire 4D doubling--doubling product collapses to a compact 2D symmetric $(u_R, u_L)$ quadtree.
 
+\subsection{Explicit Certified Pillar~4 Two-Jump Closure (\texttt{wid=0})}
+To illustrate a concrete Pillar~4 leaf checkable directly from~\eqref{eq:2jump_id}, consider the alive $h = 1/32$ box centered at $w_c = \frac{9}{32} + \frac{19}{32}i$ ($r_w \le 0.044195$) under $\texttt{ANY\_ND} \times \texttt{ANY\_ND}$ ($r_2 = 0.148930$, $r_3 = 0.104931$, $r_4 = 0.143876$, $r_5 = 0.104112$). Witness \texttt{bank\_2j[0]} ($K=5$) in \texttt{cert/pillar4\_L2.json.gz} has exact rational coefficients
+\begin{align*}
+  T_1:&\quad t_1(0)=1-\tfrac{51}{256}i,\; t_1(1)=\tfrac{113}{128}+\tfrac{11}{64}i,\; t_1(-1)=\tfrac{191}{256}-\tfrac{1}{2}i,\; t_1(2)=\tfrac{65}{128}+\tfrac{43}{128}i,\\
+  &\quad t_1(-2)=\tfrac{87}{256}-\tfrac{129}{256}i,\; t_1(3)=\tfrac{11}{64}+\tfrac{1}{4}i,\; t_1(-3)=\tfrac{1}{16}-\tfrac{75}{256}i,\; t_1(4)=\tfrac{3}{128}+\tfrac{25}{256}i,\\
+  &\quad t_1(-4)=-\tfrac{1}{64}-\tfrac{25}{256}i,\; t_1(5)=\tfrac{1}{64}i,\; t_1(-5)=-\tfrac{1}{128}-\tfrac{1}{64}i,\\
+  T_2:&\quad t_2(0)=\tfrac{39}{256}-\tfrac{3}{256}i,\; t_2(1)=\tfrac{5}{32}-\tfrac{13}{256}i,\; t_2(2)=\tfrac{15}{128}-\tfrac{5}{64}i,\; t_2(-1)=\tfrac{7}{64}+\tfrac{1}{64}i,\\
+  &\quad t_2(3)=\tfrac{1}{16}-\tfrac{19}{256}i,\; t_2(-2)=\tfrac{15}{256}+\tfrac{5}{256}i,\; t_2(4)=\tfrac{5}{256}-\tfrac{11}{256}i,\; t_2(-3)=\tfrac{5}{256}+\tfrac{3}{256}i,\\
+  &\quad t_2(5)=-\tfrac{5}{256}i,\; t_2(-4)=\tfrac{1}{256}+\tfrac{1}{256}i,\; t_2(6)=-\tfrac{1}{256}i,
+\end{align*}
+with $M=192$ certified $L^1$ upper bounds $U_1 \le 1.024570$ and $U_2 \le 0.168740$. Evaluating~\eqref{eq:2jump_id} over $D(w_c, r_w)$ yields the exact lower bound $\mathrm{LB} = 2.516817 > 1.972412 = \gamma_0(U_1 + U_2)$ (strict margin $+0.544405$), refuting $\texttt{ANY\_ND}\times\texttt{ANY\_ND}$ on the entire box in a single leaf.
+
 \begin{thebibliography}{9}
+\bibitem{GS1963}
+A.~Gray and S.~M.~Shah, \emph{A note on entire functions and a conjecture of Erd\H{o}s}, Bull.\ Amer.\ Math.\ Soc.~\textbf{69} (1963), 573--577.
+
 \bibitem{CH1964}
 J.~Clunie and W.~K.~Hayman, \emph{The maximum term of a power series}, J. Analyse Math.~\textbf{12} (1964), 143--186.
 
