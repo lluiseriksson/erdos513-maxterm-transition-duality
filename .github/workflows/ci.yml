@@ -1,0 +1,63 @@
+name: Exact-Q, mpmath.iv, Adversarial, and Lean 4.36.0 Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify-zero-float:
+    name: Zero-Float Exact-Q Verifier (AST 0,0,0,0)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify SHA-256 certificate manifest
+        run: sha256sum -c MANIFEST.sha256
+      - name: Run zero-float stdlib verifier (all 5 pillars)
+        run: python -u verify_zero_float.py
+
+  verify-mpmath-iv:
+    name: Independent 35-dps mpmath.iv Interval Verifier
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install mpmath
+        run: pip install --no-cache-dir mpmath
+      - name: Run 35-dps mpmath.iv verifier (all 5 pillars)
+        run: python -u verify_mpmath_iv.py
+
+  verify-adversarial:
+    name: AST Audit + 14 Adversarial Mutation Controls
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: pip install --no-cache-dir pytest
+      - name: Run AST (0,0,0,0) + 14 negative mutation controls (M01-M14)
+        run: pytest -W error -v -k "not test_full_positive_verification" tests/test_adversarial.py
+
+  verify-lean:
+    name: Pure-Kernel Lean 4.36.0 Build & Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build Lean 4.36.0 library (-DwarningAsError=true) and audit axioms
+        working-directory: lean_verify
+        run: |
+          lake build
+          lake env lean AuditAxioms.lean | tee axioms.log
+          ! grep -E "sorryAx|Classical\.choice|Lean\.ofReduceBool|Lean\.trustCompiler" axioms.log
