@@ -130,7 +130,7 @@ Then $c_k(0)=c_k(q_k)=1$, $|c_k(j)|\le 1$ for all $j$, $\|G_k\|_{L^\infty(\T)} \
 \begin{lemma}[Exact Transition Shift Identity and Newton-Tail Recurrence]\label{lem:shift}
 Let $r_{k-1} < r_k$ be consecutive jump radii with steps $p = q_{k-1}$ and $q = q_k$, ratio $\rho := r_{k-1}/r_k \in (0,1)$, and relative rotation $\omega := e^{i(\alpha_{k-1}-\alpha_k)}$. Then for every $j \in \Z$,
 \begin{equation}\label{eq:shift_gen}
-  c_{k-1}(p+j) \;=\; c_k(j)\,(\rho\omega)^j, \qquad c_k(-p-j) \;=\; c_{k-1}(-j)\,(\rho\omega^{-1})^j.
+  c_{k-1}(p+j) \;=\; c_k(j)\,(\rho\omega)^j, \qquad c_k(-p-j) \;=\; c_{k-1}(-j)\,(\rho\omega)^{p+j}.
 \end{equation}
 In particular:
 \begin{enumerate}[label=(\alph*),leftmargin=2em]
@@ -154,7 +154,7 @@ Directly from $a_{n_k+j} r_{k-1}^{n_k+j} / (a_{n_k} r_{k-1}^{n_k}) = (a_{n_k+j} 
 Let $(q_k)_{k \ge k_0} \subset \Z_{\ge 1}$ be the jump-step sequence of $f$ for all jump radii $r_k \ge R_0$ (with $r_{k_0} \ge R_0$). Then \emph{exactly one} of the following three mutually exclusive cases holds:
 \begin{enumerate}[label=(\roman*),leftmargin=2em]
   \item \textbf{Non-monotone tail:} There exists $k_1 > k_0$ with $q_{k_1-1} > q_{k_1}$. Setting $m_* := \min_{j \ge k_1} q_j \le q_{k_1} < q_{k_1-1}$ and $a := \min\{j \ge k_1 : q_j = m_*\}$, the maximal contiguous $m_*$-run $[a, b]$ starting at $a$ has length $L \in \Z_{\ge 1} \cup \{\infty\}$, satisfies $q_{a-1} > m_*$, and (if $L < \infty$) satisfies $q_{b+1} > m_*$.
-  \item \textbf{Non-decreasing, eventually constant tail:} $q_k \le q_{k+1}$ for all $k \ge k_0$, and $(q_k)_{k \ge k_0}$ is bounded. Hence there exist $K_0 \ge k_0$ and $m_* \in \Z_{\ge 1}$ such that $q_k = m_*$ for all $k \ge K_0$ (a right-infinite $m_*$-chain).
+  \item \textbf{Non-decreasing, eventually constant tail:} $q_k \le q_{k+1}$ for all $k \ge k_0$, and $(q_k)_{k \ge k_0}$ is bounded. Hence there exist $K_0 \ge k_0$ and $m_* \in \Z_{\ge 1}$ such that $q_k = m_*$ for all $k \ge K_0$ (a right-infinite $m_*$-chain, whose tail requires no left-boundary hypothesis in Pillar~5 because every vertex along $k > K_0$ has an in-chain predecessor and successor).
   \item \textbf{Non-decreasing, unbounded tail:} $q_k \le q_{k+1}$ for all $k \ge k_0$ and $q_k \to \infty$. Decompose $\{k \ge k_0\}$ into maximal constant runs $R_m = [a_m, b_m]$ of step size $Q_m$ ($Q_1 < Q_2 < \dots \to \infty$) and finite length $L_m \ge 1$. Every run $R_m$ ($m \ge 2$) has a unilateral right boundary $Q_{m+1} > Q_m$, and one of the following two exhaustive subcases occurs:
   \begin{itemize}[leftmargin=1.5em]
     \item \textbf{Subcase~(iii-a) (Infinitely many non-doubling jumps):} There exist infinitely many $m \ge 2$ with $Q_m / Q_{m-1} \neq 2$. For any such $m \ge 2$, the left boundary of $R_m$ obeys $|c_{a_m}(-Q_m)| \le M_{\mathrm{non2,gen}} = 0.148930$, $|c_{a_m}(-2Q_m)| \le b_{3,\mathrm{main}} = 0.069556$, $|c_{a_m}(-3Q_m)| \le b_{4,\mathrm{std}} = 0.045912$, and $|c_{a_m}(-4Q_m)| \le \beta_{\max}^4 = 0.104112$, placing it inside the non-doubling profile \texttt{G\_std} (and \texttt{ANY\_ND}; see Table~\ref{tab:profiles}).
@@ -179,7 +179,11 @@ In particular, since $|c_{a_m-1}(-(4q'-p'))| \le 1$ and $p' + q' \notin \{0, p',
 
 In Subcase~(iii-a), pick any $m \ge 2$ with $(p, q) \neq (1, 2)$. If $(p,q) = (1,3)$, then $|c_{a_m}(-p')| \le u_{13} = 0.52400$ by Pillar~2 (\texttt{tripling\_13\_u}), so $\rho^{q'} = |c_{a_m}(-p')|^3 \le u_{13}^3 = 0.14388 < M_{\mathrm{non2,gen}}$, $|c_{a_m}(-2q')| \le u_{13}^6 = 0.02070 < b_{3,\mathrm{main}}$, $|c_{a_m}(-3q')| \le u_{13}^9 = 0.00298 < b_{4,\mathrm{std}}$, and $|c_{a_m}(-4q')| \le u_{13}^{12} = 0.00043 < \beta_{\max}^4$.
 
-If $(p,q) \notin \{(1,2),(1,3)\}$, evaluating~\eqref{eq:duality} at $G_{a_m-1}$ against $T(\theta) = a(1+e^{ip'\theta}) + u_1 e^{-i(q'-p')\theta} + u_2 e^{i(rq'+p')\theta}$ (with $r \in \{1,2,3\}$) and noting $|T(\theta)| = |e^{-ip'\theta} T(\theta)| = |a(1+e^{-ip\phi}) + u_1 e^{-iq\phi} + u_2 e^{irq\phi}|$ ($\phi = g\theta$) produces the identical $\T^2$ moments as Pillar~2's $Q_5$ polynomials $T_B, T_C, T_D$ with $p \leftrightarrow q$. Because every monomial in $Q_5$ with $m_q \neq 0$ satisfies $|m_q| \le 5$, the resonance condition $m_q p + m_p q = 0$ with $\gcd(p,q)=1$ implies $q \mid m_q$ (as $m_q p = -m_p q$), hence $q \le |m_q| \le 5$. Thus all $q \ge 6$ have \emph{zero} resonant terms, while all $7$ remaining coprime pairs $(2,3),(1,4),(3,4),(1,5),(2,5),(3,5),(4,5)$ are certified in exact~$\Q$ in \texttt{cert/pillar1\_monotone.json} (using the exact $(-2,3)$ cap $\rho^{3g} \le 0.37230$ on $(2,3)$ and the $64$-vector Pythagorean circle $c_{\mathrm{fine}}=1997/2000$ on $(2,3)$~$B_{uv}$ and $(1,4)$~$C_{uy}$), giving $|c_{a_m}(-q')|\le 0.148816 < M_{\mathrm{non2,gen}}$, $|c_{a_m}(-2q')|\le 0.069456 < b_{3,\mathrm{main}}$, and all $7$ pairs of $D_{uw}$ closing purely algebraically below $b_{4,\mathrm{std}}$.
+If $(p,q) \notin \{(1,2),(1,3)\}$, let $T(\theta) = a(1+e^{ip'\theta}) + u_1 e^{-i(q'-p')\theta} + u_2 e^{i(rq'+p')\theta}$ ($r \in \{1,2,3\}$) paired against $G_{a_m-1}$ via~\eqref{eq:duality}, where $u_1, u_2 \in \T$ align phases with $c_{a_m-1}(-(q'-p'))$ and $c_{a_m-1}(rq'+p')$. Multiplying by the unimodular factor $e^{-ip'\theta}$ leaves $|T(\theta)|$ invariant and gives
+\[
+  |T(\theta)| \;=\; \big|a(1 + e^{-ip\phi}) + u_1 e^{-iq\phi} + u_2 e^{irq\phi}\big| \qquad (\phi := g\theta).
+\]
+Setting $(z_1, z_2) := (e^{-ip\phi}, e^{iq\phi})$, this coincides identically with Pillar~2's $Q_5$ test polynomial under the swap $p \leftrightarrow q$ (and hence has the identical $\T^2$ moments $M_Q(\cos\psi)$). Because every monomial in $Q_5$ with $m_q \neq 0$ satisfies $|m_q| \le 5$, the resonance condition $m_q p - m_p q = 0$ with $\gcd(p,q)=1$ implies $q \mid m_q$, hence $q \le |m_q| \le 5$. Thus all $q \ge 6$ have \emph{zero} resonant terms, while all $7$ remaining coprime pairs $(2,3),(1,4),(3,4),(1,5),(2,5),(3,5),(4,5)$ are certified in exact~$\Q$ in \texttt{cert/pillar1\_monotone.json} (using the exact $(-2,3)$ cap $\rho^{3g} \le 0.37230$ on $(2,3)$ and the $64$-vector Pythagorean circle $c_{\mathrm{fine}}=1997/2000$ on $(2,3)$~$B_{uv}$ and $(1,4)$~$C_{uy}$), giving $|c_{a_m}(-q')|\le 0.148816 < M_{\mathrm{non2,gen}}$, $|c_{a_m}(-2q')|\le 0.069456 < b_{3,\mathrm{main}}$, and all $7$ pairs of $D_{uw}$ closing purely algebraically below $b_{4,\mathrm{std}}$.
 
 In Subcase~(iii-b), fix any $m \ge M_0 + 2$, so $Q_{m-1} = 2Q_{m-2}$, $Q_m = 2Q_{m-1}$, and $Q_{m+1} = 2Q_m$. Pillar~2's \texttt{hard\_2A} bound at $(-1,2)$ gives $|u_m| := |c_{a_m}(-Q_{m-1})| \le \beta_{(-1,2)} = 0.513709$, so $\rho^{Q_m} = \rho^{2Q_{m-1}} = |u_m|^2 \le 0.263896$. Since $|c_{a_m}(-rQ_m)| \le \rho^{rQ_m} = |u_m|^{2r}$, we immediately obtain $|c_{a_m}(-2Q_m)| \le |u_m|^4 \le 0.069641$, $|c_{a_m}(-3Q_m)| \le |u_m|^6 \le 0.018378$, and $|c_{a_m}(-4Q_m)| \le |u_m|^8 \le 0.004850 < u_G^4 = 0.041006$. For $|c_{a_m}(-Q_m)| = |c_{b_{m-1}}(-Q_{m-1})|\,|u_m|^2$:
 \begin{itemize}[leftmargin=1.5em]
@@ -229,7 +233,15 @@ Certifying $Q_4$ ($a=8/5$, $24$ Bernstein subintervals) for~(2A) and $Q_5$ ($a=5
   \item \textbf{(2C) $C_{uy}$} ($1 \le p < q$, $\gcd(p,q)=1$, $q \notin \{2p,3p\}$, $2p+q \le 20$): $39$ pairs ($29$ algebraic, $8$ standard hard, plus $(2,3), (1,4)$ weighted).
   \item \textbf{(2D) $D_{uw}$} ($1 \le p < q$, $\gcd(p,q)=1$, $q \notin \{2p,3p\}$, $3p+q \le 30$): $66$ pairs ($57$ algebraic, $7$ standard hard, plus $(2,3), (1,4)$ weighted).
 \end{itemize}
-Thus $106$ of the $141$ resonant coprime pairs close purely algebraically via Theorem~\ref{thm:Q_duality}. The remaining $35$ small-$q$ hard pairs ($q \le 7$) are certified on exact rational Pythagorean unit-circle coverings \texttt{pyth28} ($28$ unit vectors, $c_{28} = 4961/5000$) and \texttt{pyth16} ($16$ unit vectors, $c_{16} = 49/50$) using $\theta \mapsto \theta + 2\pi/q$ and conjugation symmetries to restrict $\arg(u)$ to $[0, \pi/q]$. Table~\ref{tab:pillar2} summarizes all certified Pillar~2 bounds in \texttt{cert/pillar2.json}.
+Thus $106$ of the $141$ resonant coprime pairs close purely algebraically via Theorem~\ref{thm:Q_duality}. Choosing phases $\phi_1, \phi_2$ to align with $u, v, y, w_4$, each linear functional bound $S_{uv} \ge |u|+|v|$, $S_{uy} \ge |u|+|y|$, $S_{2uy} \ge 2|u|+|y|$, $S_{uw} \ge |u|+|w_4|$, and $S_{3uw} \ge 3|u|+|w_4|$ converts directly into product caps via elementary AM--GM:
+\[
+  |uv| \le \left(\frac{S_{uv}}{2}\right)^{\!2}, \quad
+  |u^2 y| \le \frac{4}{27} S_{uy}^3, \quad
+  |u^2 y| \le \left(\frac{S_{2uy}}{3}\right)^{\!3}, \quad
+  |u^3 w_4| \le \frac{27}{256} S_{uw}^4, \quad
+  |u^3 w_4| \le \left(\frac{S_{3uw}}{4}\right)^{\!4}.
+\]
+The remaining $35$ small-$q$ hard pairs ($q \le 7$) are certified on exact rational Pythagorean unit-circle coverings \texttt{pyth28} ($28$ unit vectors, $c_{28} = 4961/5000$) and \texttt{pyth16} ($16$ unit vectors, $c_{16} = 49/50$) using $\theta \mapsto \theta + 2\pi/q$ and conjugation symmetries to restrict $\arg(u)$ to $[0, \pi/q]$. Table~\ref{tab:pillar2} summarizes all certified Pillar~2 bounds in \texttt{cert/pillar2.json}.
 
 \begin{table}[ht]
 \centering
@@ -454,7 +466,7 @@ Table~\ref{tab:pillar5} records the stage-by-stage and round-by-round contractio
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}cccccccc@{}}
 \toprule
-Stage & $h$ & $N$ & R0 Edges & R0 ND & R0 Doub & Disc-8 Edge Kills by Round & Surv.\ Nodes \\
+Stage & $h$ & $N$ & R0 Edge Kills & R0 ND Kills & R0 Doub Kills & Disc-8 Edge Kills by Round & Surv.\ Nodes \\
 \midrule
 $1$ & $1/32$ & $423$ & $129{,}186$ & $339$ & $111{,}905$ & $5633, 956, 344, 118, 5, 59, 0$ & $74$ \\
 $2$ & $1/64$ & $296$ & $49{,}353$ & $151$ & $65{,}845$ & $35859, 1987, 267, 56, 20, 7, 0$ & $4$ \\
