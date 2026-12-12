@@ -56,12 +56,14 @@ for _n in range(3 - K_4J, 3 + K_4J + 1):
         UNKNOWN_SPECS_4J.append(("vL", [(3, 1, (0, 0, 0)), (1, -1, (0, 0, 0)), (0, -2, (2, 0, 0)), (2, -3, (2, 4, 0))]))
     elif _n == 7:
         UNKNOWN_SPECS_4J.append(("b32R", [(2, 3, (0, 0, 0)), (0, 4, (0, 2, 0)), (1, 5, (4, 2, 0)), (3, 7, (4, 2, 6))]))
-    elif _n > 7:
-        UNKNOWN_SPECS_4J.append(("bmaxR", [(2, _n - 4, (0, 0, 0)), (0, _n - 3, (0, _n - 5, 0)), (1, _n - 2, (_n - 3, _n - 5, 0)), (3, _n, (_n - 3, _n - 5, _n - 1))]))
+    elif _n == 8:
+        UNKNOWN_SPECS_4J.append(("b21R", [(2, 4, (0, 0, 0)), (0, 5, (0, 3, 0)), (1, 6, (5, 3, 0)), (3, 8, (5, 3, 7))]))
     elif _n == -1:
         UNKNOWN_SPECS_4J.append(("b32L", [(3, -1, (0, 0, 0)), (1, -3, (0, 0, 2)), (0, -4, (4, 0, 2)), (2, -5, (4, 6, 2))]))
+    elif _n == -2:
+        UNKNOWN_SPECS_4J.append(("b21L", [(3, -2, (0, 0, 0)), (1, -4, (0, 0, 3)), (0, -5, (5, 0, 3)), (2, -6, (5, 7, 3))]))
     else:
-        UNKNOWN_SPECS_4J.append(("bmaxL", [(3, _n, (0, 0, 0)), (1, _n - 2, (0, 0, 1 - _n)), (0, _n - 3, (3 - _n, 0, 1 - _n)), (2, _n - 4, (3 - _n, 5 - _n, 1 - _n))]))
+        raise AssertionError(f"Unexpected 4-jump harmonic n={_n}")
 
 # Filter apps to keys actually present in IDX_4J
 UNKNOWN_SPECS_4J = [
@@ -161,7 +163,7 @@ def u_box_polar_Q(ux, uy, hu, beta_m12_F):
     }
 
 
-def verify_4jump_Q(wc_r, wc_i, rw_F, uR_p, uL_p, ts_F, Us_F, beta_32_F, beta_max_F):
+def verify_4jump_Q(wc_r, wc_i, rw_F, uR_p, uL_p, ts_F, Us_F, beta_32_F, beta_21_F):
     """Pure exact-Q verification of Polar-Grouped Scale-Invariant 4-Jump Coupled Duality."""
     z0 = (Fraction(0), Fraction(0))
     # 1. Verify mandatory polar sign condition for T_2 (r=2) and T_3 (r=3):
@@ -214,8 +216,8 @@ def verify_4jump_Q(wc_r, wc_i, rw_F, uR_p, uL_p, ts_F, Us_F, beta_32_F, beta_max
         "vL": uL_p["r_hi"] * uL_p["v_max"],
         "b32R": uR_p["r_hi"] * beta_32_F,
         "b32L": uL_p["r_hi"] * beta_32_F,
-        "bmaxR": uR_p["r_hi"] * beta_max_F,
-        "bmaxL": uL_p["r_hi"] * beta_max_F,
+        "b21R": uR_p["r_hi"] * beta_21_F,
+        "b21L": uL_p["r_hi"] * beta_21_F,
     }
     for tag, apps in UNKNOWN_SPECS_4J:
         fac_b = bnds[tag]
@@ -247,11 +249,11 @@ def _pow_discs_f(z, Rz, max_k):
 class FourJumpSolver:
     """Shared bank + NumPy fast screener + HiGHS LP + exact-Q verifier for 4-Jump Coupled Duality."""
 
-    def __init__(self, auto_L1_opt_fn, beta_m12_F, beta_32_F, beta_max_F, r_by_h):
+    def __init__(self, auto_L1_opt_fn, beta_m12_F, beta_32_F, beta_21_F, r_by_h):
         self.auto_L1_opt = auto_L1_opt_fn
         self.beta_m12_F = beta_m12_F
         self.beta_32_F = beta_32_F
-        self.beta_max_F = beta_max_F
+        self.beta_21_F = beta_21_F
         self.r_by_h = r_by_h
         self.bank_4j = []
         self._u_cache = {}
@@ -332,7 +334,7 @@ class FourJumpSolver:
         bnds = {
             "vR": rR_hi * float(uR_p["v_max"]), "vL": rL_hi * float(uL_p["v_max"]),
             "b32R": rR_hi * float(self.beta_32_F), "b32L": rL_hi * float(self.beta_32_F),
-            "bmaxR": rR_hi * float(self.beta_max_F), "bmaxL": rL_hi * float(self.beta_max_F),
+            "b21R": rR_hi * float(self.beta_21_F), "b21L": rL_hi * float(self.beta_21_F),
         }
         for tag, apps in UNKNOWN_SPECS_4J:
             fac_b = bnds[tag]
@@ -353,7 +355,7 @@ class FourJumpSolver:
         for wid in cands[:6]:
             wid = int(wid)
             e = self.bank_4j[wid]
-            ok, _ = verify_4jump_Q(wc_r, wc_i, rw_F, uR_p, uL_p, e["ts_F"], e["Us_F"], self.beta_32_F, self.beta_max_F)
+            ok, _ = verify_4jump_Q(wc_r, wc_i, rw_F, uR_p, uL_p, e["ts_F"], e["Us_F"], self.beta_32_F, self.beta_21_F)
             if ok:
                 return wid
         return -1
@@ -416,7 +418,7 @@ class FourJumpSolver:
         bnds = {
             "vR": rR_hi * float(uR_p["v_max"]), "vL": rL_hi * float(uL_p["v_max"]),
             "b32R": rR_hi * float(self.beta_32_F), "b32L": rL_hi * float(self.beta_32_F),
-            "bmaxR": rR_hi * float(self.beta_max_F), "bmaxL": rL_hi * float(self.beta_max_F),
+            "b21R": rR_hi * float(self.beta_21_F), "b21L": rL_hi * float(self.beta_21_F),
         }
         for tag, apps in UNKNOWN_SPECS_4J:
             fac_b = bnds[tag]
@@ -510,7 +512,7 @@ class FourJumpSolver:
             for r in range(4):
                 Ur, wsr = self.auto_L1_opt(ts_F[r], M=192, w_den=2048)
                 Us_F.append(Ur); ws_list.append(wsr)
-            ok, _ = verify_4jump_Q(wc_r, wc_i, rw_F, uR_p, uL_p, ts_F, Us_F, self.beta_32_F, self.beta_max_F)
+            ok, _ = verify_4jump_Q(wc_r, wc_i, rw_F, uR_p, uL_p, ts_F, Us_F, self.beta_32_F, self.beta_21_F)
             if ok:
                 wid = self._add_bank(ts_F, Us_F, ws_list)
                 ts_sw = [
@@ -638,7 +640,7 @@ for _n3, _lst3 in FIXED_EXPS_3J.items():
 RIGHT_UNKS_3J = [
     ("vR",    [(2, 1, (0, 0)), (0, 2, (0, 0)), (1, 3, (2, 0))]),
     ("b32R",  [(2, 3, (0, 0)), (0, 4, (0, 2)), (1, 5, (4, 2))]),
-    ("bmaxR", [(2, 4, (0, 0)), (0, 5, (0, 3)), (1, 6, (5, 3))]),
+    ("b21R",  [(2, 4, (0, 0)), (0, 5, (0, 3)), (1, 6, (5, 3))]),
 ]
 LEFT_UNKS_3J = [
     (2, [(1, -1, (0, 0)), (0, -2, (2, 0)), (2, -3, (2, 4))]),
@@ -653,7 +655,7 @@ ALL_EXPS_3J = sorted(
 )
 
 
-def verify_3jump_Q(wc_r, wc_i, rw_F, uR_p, cL_F, rL_F, ts_F, Us_F, beta_32_F, beta_max_F):
+def verify_3jump_Q(wc_r, wc_i, rw_F, uR_p, cL_F, rL_F, ts_F, Us_F, beta_32_F, beta_21_F):
     """Exact-Q Polar-Grouped 3-Jump Duality for Branch 4A (ND-Left + Doubling-Right)."""
     z0 = (Fraction(0), Fraction(0))
     t0r, t0i = ts_F[2].get(0, z0)
@@ -687,7 +689,7 @@ def verify_3jump_Q(wc_r, wc_i, rw_F, uR_p, cL_F, rL_F, ts_F, Us_F, beta_32_F, be
     bnds = {
         "vR": uR_p["r_hi"] * uR_p["v_max"],
         "b32R": uR_p["r_hi"] * beta_32_F,
-        "bmaxR": uR_p["r_hi"] * beta_max_F,
+        "b21R": uR_p["r_hi"] * beta_21_F,
     }
     for tag, apps in RIGHT_UNKS_3J:
         fac_b = bnds[tag]
@@ -722,11 +724,11 @@ def verify_3jump_Q(wc_r, wc_i, rw_F, uR_p, cL_F, rL_F, ts_F, Us_F, beta_32_F, be
 class ThreeJumpSolver:
     """Fast Polar-Grouped 3-Jump Duality solver for Branch 4A (ND-Left + Doubling-Right)."""
 
-    def __init__(self, auto_L1_opt_fn, beta_m12_F, beta_32_F, beta_max_F, r_by_h, profiles, children):
+    def __init__(self, auto_L1_opt_fn, beta_m12_F, beta_32_F, beta_21_F, r_by_h, profiles, children):
         self.auto_L1_opt = auto_L1_opt_fn
         self.beta_m12_F = beta_m12_F
         self.beta_32_F = beta_32_F
-        self.beta_max_F = beta_max_F
+        self.beta_21_F = beta_21_F
         self.r_by_h = r_by_h
         self.profiles = profiles
         self.children = children
@@ -789,7 +791,7 @@ class ThreeJumpSolver:
             c, rad = mon[ex]
             lb = lb + np.real(arr * c)
             if rad > 0: lb = lb - np.abs(arr) * rad
-        bnds = {"vR": rR_hi * float(uR_p["v_max"]), "b32R": rR_hi * float(self.beta_32_F), "bmaxR": rR_hi * float(self.beta_max_F)}
+        bnds = {"vR": rR_hi * float(uR_p["v_max"]), "b32R": rR_hi * float(self.beta_32_F), "b21R": rR_hi * float(self.beta_21_F)}
         for tag, apps in RIGHT_UNKS_3J:
             fb = bnds[tag]; s = np.zeros(n, dtype=np.complex128)
             for (r, j, ex) in apps:
@@ -812,7 +814,7 @@ class ThreeJumpSolver:
         cands = cands[np.argsort(-margin[cands])]
         for wid in cands[:6]:
             wid = int(wid); e = self.bank_3j[wid]
-            ok, _ = verify_3jump_Q(wc_r, wc_i, rw_F, uR_p, cL_F, rL_F, e["ts_F"], e["Us_F"], self.beta_32_F, self.beta_max_F)
+            ok, _ = verify_3jump_Q(wc_r, wc_i, rw_F, uR_p, cL_F, rL_F, e["ts_F"], e["Us_F"], self.beta_32_F, self.beta_21_F)
             if ok:
                 return wid
         return -1
@@ -863,7 +865,7 @@ class ThreeJumpSolver:
                 ir = OFFS_3J[r] + IDX_3J[r][j]; ii = ir + NS_3J[r]
                 A_eq_terms.append((ir, ii, c)); clist.append((ir, ii, 1.0))
             if rad > 0: err_terms.append((clist, rad))
-        bnds = {"vR": rR_hi * float(uR_p["v_max"]), "b32R": rR_hi * float(self.beta_32_F), "bmaxR": rR_hi * float(self.beta_max_F)}
+        bnds = {"vR": rR_hi * float(uR_p["v_max"]), "b32R": rR_hi * float(self.beta_32_F), "b21R": rR_hi * float(self.beta_21_F)}
         for tag, apps in RIGHT_UNKS_3J:
             fb = bnds[tag]; clist = []
             for (r, j, ex) in apps:
@@ -924,7 +926,7 @@ class ThreeJumpSolver:
             for r in range(3):
                 Ur, wsr = self.auto_L1_opt(ts_F[r], M=192, w_den=2048)
                 Us_F.append(Ur); ws_list.append(wsr)
-            ok, _ = verify_3jump_Q(wc_r, wc_i, rw_F, uR_p, cL_F, rL_F, ts_F, Us_F, self.beta_32_F, self.beta_max_F)
+            ok, _ = verify_3jump_Q(wc_r, wc_i, rw_F, uR_p, cL_F, rL_F, ts_F, Us_F, self.beta_32_F, self.beta_21_F)
             if ok:
                 return self._add_bank(ts_F, Us_F, ws_list)
         return -1

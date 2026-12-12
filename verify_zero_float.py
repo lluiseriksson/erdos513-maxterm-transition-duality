@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Pure Exact-Q Zero-Float Independent Verifier for Erdős Problem #513 / C_51:
-    B = limsup_{r -> inf} mu(r) / M(r) <= 121/200 = 0.60500  (gamma_0 = 200/121).
+    B = liminf_{r -> inf} mu(r) / M(r) <= 121/200 = 0.60500  (gamma_0 = 200/121).
 
 STRICT ZERO-FLOAT GUARANTEE (AST-audited (0, 0, 0, 0)):
   - Uses ONLY Python standard library: json, sys, os, hashlib, fractions.Fraction,
@@ -536,15 +536,21 @@ def verify_pillar2(cert_dir, cos96, sin96, sinc96, cos192, sin192, sinc192):
     S_uy_main_claim = p2f(sb["S_uy_main"])
     b4_std_claim = p2f(sb["b4_std"])
 
-    # (2A) pairs
+    # (2A) ALL resonant coprime pairs with 1 <= q <= 7 and |s| + q <= 8 (s not in {0, q}, (s, q) != (1, 2))!
+    #   - q >= 2 (23 pairs): bounded by beta_max (<= 0.568035).
+    #   - q == 1 (6 pairs: (2,1),(3,1),(4,1),(5,1),(6,1),(7,1), covering all s = m*q via reflection s <-> 1-s):
+    #       * (5,1),(6,1),(7,1) close purely algebraically (Delta_res = 0 => <= 0.563421 <= beta_max).
+    #       * (4,1) closes via M=192 pyth_fine phase cells <= beta_41 <= beta_max.
+    #       * (2,1) (i.e. s in {2q, -q}) and (3,1) (i.e. s in {3q, -2q}) close via M=192 pyth_fine phase cells
+    #         with their own sharp certified bounds beta_21 (<= 0.734193) and beta_31 (<= 0.612636).
     alg_2A_set = set(tuple(x) for x in p2["Q_universal"]["A_single"]["alg_pairs"])
     hard_2A_by_pair = {}
     for e in p2["hard_2A"]:
         hard_2A_by_pair.setdefault((e["s"], e["q"]), []).append(e)
-    pairs_2A = [(s, q) for q in range(2, 8) for s in range(-(q - 1), 8 - q + 1)
-                if s != 0 and s != q and (s, q) != (1, 2) and gcd(abs(s), q) == 1 and abs(s) + q <= 8]
+    pairs_2A_qge2 = [(s, q) for q in range(2, 8) for s in range(-(q - 1), 8 - q + 1)
+                     if s != 0 and s != q and (s, q) != (1, 2) and gcd(abs(s), q) == 1 and abs(s) + q <= 8]
     beta_max_obs = GAMMA0 * L1_univ["A_single"] - 2 * Fraction(8, 5)
-    for (s, q) in pairs_2A:
+    for (s, q) in pairs_2A_qge2:
         if (s, q) in alg_2A_set:
             val = GAMMA0 * (L1_univ["A_single"] + resonant_delta_Q(Q_exps["A_single"], s, q)) - 2 * Fraction(8, 5)
             if val > beta_max_obs:
@@ -556,7 +562,6 @@ def verify_pillar2(cert_dir, cos96, sin96, sinc96, cos192, sin192, sinc192):
             for e in cells:
                 u1x, u1y = pyth28[e["u1"]]
                 coeffs = parse_coeffs(e["coeffs"])
-                # Verify target term at key s is conj(u1) = (u1x, -u1y) (or at -s depending on sign conv)
                 assert coeffs.get(s) == (u1x, -u1y), f"hard_2A{(s,q)} target mismatch"
                 assert set(coeffs.keys()).issubset({0, q, s}), f"hard_2A{(s,q)} extra keys {coeffs.keys()}"
                 ws = [Fraction(n, w_den) for n in e["ws"]]
@@ -565,7 +570,84 @@ def verify_pillar2(cert_dir, cos96, sin96, sinc96, cos192, sin192, sinc192):
                 val = (GAMMA0 * U - lhs_c) / c28
                 if val > beta_max_obs:
                     beta_max_obs = val
+
+    # Verify ALL 6 resonant q_red = 1 pairs: (2,1), (3,1), (4,1), (5,1), (6,1), (7,1)!
+    pyth_fine = [(p2f(u[0]), p2f(u[1])) for u in p2["pyth_fine"]]
+    c_fine = p2f(p2["c_fine"])
+    verify_pyth_circle(pyth_fine, c_fine, "pyth_fine_p2")
+    # Verify exact upper half-circle [0, pi] coverage chain from (1, 0) to (-1, 0) on pyth_fine:
+    i0_f = pyth_fine.index((Fraction(1), Fraction(0)))
+    im1_f = pyth_fine.index((Fraction(-1), Fraction(0)))
+    uh_fine_chain = []
+    cur_f = i0_f
+    dot_min_f = 2 * c_fine * c_fine - Fraction(1)
+    while True:
+        uh_fine_chain.append(cur_f)
+        if cur_f == im1_f:
+            break
+        nxt_f = (cur_f + 1) % len(pyth_fine)
+        assert pyth_fine[cur_f][0] * pyth_fine[nxt_f][0] + pyth_fine[cur_f][1] * pyth_fine[nxt_f][1] >= dot_min_f
+        assert pyth_fine[nxt_f][1] >= 0
+        cur_f = nxt_f
+    uh_fine_set = set(uh_fine_chain)
+
+    hard_2A_q1_by_s = {}
+    for e in p2["hard_2A_q1"]:
+        assert e["q"] == 1
+        hard_2A_q1_by_s.setdefault(e["s"], []).append(e)
+
+    beta_q1_obs = {}
+    for s in range(2, 8):
+        if (s, 1) in alg_2A_set:
+            val = GAMMA0 * (L1_univ["A_single"] + resonant_delta_Q(Q_exps["A_single"], s, 1)) - 2 * Fraction(8, 5)
+            beta_q1_obs[s] = val
+            if val > beta_max_obs:
+                beta_max_obs = val
+        else:
+            assert s in hard_2A_q1_by_s, f"Missing (2A) q_red=1 pair {(s, 1)}"
+            cells = hard_2A_q1_by_s[s]
+            assert uh_fine_set.issubset({e["u1"] for e in cells}), f"hard_2A_q1{(s,1)} incomplete upper half-circle"
+            s_max = Fraction(0)
+            for e in cells:
+                u1x, u1y = pyth_fine[e["u1"]]
+                coeffs = parse_coeffs(e["coeffs"])
+                assert coeffs.get(s) == (u1x, -u1y), f"hard_2A_q1{(s,1)} target mismatch"
+                assert set(coeffs.keys()).issubset({0, 1, s}), f"hard_2A_q1{(s,1)} extra keys {coeffs.keys()}"
+                ws = [Fraction(n, int(e["w_den"])) for n in e["ws_num"]]
+                assert int(e["M_trig"]) == 192
+                U = exact_L1_upper_bound(coeffs, ws, cos192, sin192, sinc192)
+                assert U <= p2f(e["U"]), f"hard_2A_q1{(s,1)} U mismatch"
+                lhs_c = coeffs[0][0] + coeffs[1][0]
+                val = (GAMMA0 * U - lhs_c) / c_fine
+                if val > s_max:
+                    s_max = val
+            beta_q1_obs[s] = s_max
+            if s >= 4 and s_max > beta_max_obs:
+                beta_max_obs = s_max
+
+    assert beta_q1_obs[2] <= p2f(sb["beta_21"]), f"beta_21 exceeded: {beta_q1_obs[2]} > {p2f(sb['beta_21'])}"
+    assert beta_q1_obs[3] <= p2f(sb["beta_31"]), f"beta_31 exceeded: {beta_q1_obs[3]} > {p2f(sb['beta_31'])}"
+    assert beta_q1_obs[4] <= p2f(sb["beta_41"]) and p2f(sb["beta_41"]) <= beta_max_claim, "beta_41 exceeded"
     assert beta_max_obs <= beta_max_claim, f"beta_max exceeded: {beta_max_obs} > {beta_max_claim}"
+
+    # Verify fine (-1, 2) certificate on pyth_fine [0, pi/2] at M=192 -> beta_m12_fine <= 0.505891
+    # (ensures Pillar 1 Subcase (iii-b) has beta_m12_fine^4 < b3_main, lying strictly inside GenA, GenB, G_std, AND ANY_ND!)
+    m12_cells = p2["hard_2A_m12_fine"]
+    verify_sector_coverage_Q(pyth_fine, [e["u1"] for e in m12_cells], 2, c_fine, "hard_2A_m12_fine")
+    beta_m12_fine_obs = Fraction(0)
+    for e in m12_cells:
+        assert e["s"] == -1 and e["q"] == 2 and int(e["M_trig"]) == 192
+        u1x, u1y = pyth_fine[e["u1"]]
+        coeffs = parse_coeffs(e["coeffs"])
+        assert coeffs.get(-1) == (u1x, -u1y)
+        assert set(coeffs.keys()).issubset({0, 2, -1})
+        ws = [Fraction(n, int(e["w_den"])) for n in e["ws_num"]]
+        U = exact_L1_upper_bound(coeffs, ws, cos192, sin192, sinc192)
+        assert U <= p2f(e["U"])
+        val = (GAMMA0 * U - coeffs[0][0] - coeffs[2][0]) / c_fine
+        if val > beta_m12_fine_obs:
+            beta_m12_fine_obs = val
+    assert beta_m12_fine_obs <= p2f(sb["beta_m12_fine"]), "beta_m12_fine exceeded"
 
     # Helper to verify 2-phase hard pairs (u1 in sector(q), u2 in full pyth28)
     def verify_hard_2phase(entries, key_u, key_2, w_u, w_2, label):
@@ -766,7 +848,7 @@ def verify_pillar2(cert_dir, cos96, sin96, sinc96, cos192, sin192, sinc192):
         assert U <= p2f(poly_d["U"])
         assert GAMMA0 * U - 2 * a0 <= p2f(di["rhs_bound"])
 
-    print("  [OK] Pillar 2: ALL Q_4/Q_5 Bernstein, T^2 moments, Delta_res, 141 pairs, (2,3) joint, & Tripling 8-sector bounds VERIFIED!", flush=True)
+    print("  [OK] Pillar 2: ALL Q_4/Q_5 Bernstein, T^2 moments, Delta_res, 147 pairs (incl. all q_red=1), (2,3) joint, & Tripling 8-sector bounds VERIFIED!", flush=True)
     return p2
 
 # =========================================================================
@@ -1115,15 +1197,17 @@ for _n4 in range(3 - K_4J, 3 + K_4J + 1):
     elif _n4 == 7:
         _apps = [(2, 3, (0, 0, 0)), (0, 4, (0, 2, 0)), (1, 5, (4, 2, 0)), (3, 7, (4, 2, 6))]
         _tag = "b32R"
-    elif _n4 > 7:
-        _apps = [(2, _n4 - 4, (0, 0, 0)), (0, _n4 - 3, (0, _n4 - 5, 0)), (1, _n4 - 2, (_n4 - 3, _n4 - 5, 0)), (3, _n4, (_n4 - 3, _n4 - 5, _n4 - 1))]
-        _tag = "bmaxR"
+    elif _n4 == 8:
+        _apps = [(2, 4, (0, 0, 0)), (0, 5, (0, 3, 0)), (1, 6, (5, 3, 0)), (3, 8, (5, 3, 7))]
+        _tag = "b21R"
     elif _n4 == -1:
         _apps = [(3, -1, (0, 0, 0)), (1, -3, (0, 0, 2)), (0, -4, (4, 0, 2)), (2, -5, (4, 6, 2))]
         _tag = "b32L"
+    elif _n4 == -2:
+        _apps = [(3, -2, (0, 0, 0)), (1, -4, (0, 0, 3)), (0, -5, (5, 0, 3)), (2, -6, (5, 7, 3))]
+        _tag = "b21L"
     else:
-        _apps = [(3, _n4, (0, 0, 0)), (1, _n4 - 2, (0, 0, 1 - _n4)), (0, _n4 - 3, (3 - _n4, 0, 1 - _n4)), (2, _n4 - 4, (3 - _n4, 5 - _n4, 1 - _n4))]
-        _tag = "bmaxL"
+        raise AssertionError(f"Unexpected 4-jump harmonic n={_n4}")
     UNKNOWN_SPECS_4J.append((_tag, [(r, j, ex) for (r, j, ex) in _apps if j in KS_4J_SET[r]]))
 
 ALL_EXPS_4J = sorted(
@@ -1178,7 +1262,7 @@ def u_box_polar_Q(ux, uy, hu, beta_m12_F):
         de = Fraction(1)
     return {"ux": ux, "uy": uy, "hu": hu, "ru": ru, "r_lo": r_lo, "r_hi": r_hi, "v_max": v_max, "ec": ec, "de": de}
 
-def verify_4jump_Q(wc_r, wc_i, rw_F, uR_p, uL_p, wit_entry, beta_32_F, beta_max_F):
+def verify_4jump_Q(wc_r, wc_i, rw_F, uR_p, uL_p, wit_entry, beta_32_F, beta_21_F):
     ts_F, Us_F, p2_02, p3_02, fix_pre, unk_abs = wit_entry
     z0 = (Fraction(0), Fraction(0))
     for (sr, si, abs_s), Ur, up in ((p2_02, Us_F[2], uR_p), (p3_02, Us_F[3], uL_p)):
@@ -1216,8 +1300,8 @@ def verify_4jump_Q(wc_r, wc_i, rw_F, uR_p, uL_p, wit_entry, beta_32_F, beta_max_
         "vL": uL_p["r_hi"] * uL_p["v_max"],
         "b32R": uR_p["r_hi"] * beta_32_F,
         "b32L": uL_p["r_hi"] * beta_32_F,
-        "bmaxR": uR_p["r_hi"] * beta_max_F,
-        "bmaxL": uL_p["r_hi"] * beta_max_F,
+        "b21R": uR_p["r_hi"] * beta_21_F,
+        "b21L": uL_p["r_hi"] * beta_21_F,
     }
     for tag, apps in UNKNOWN_SPECS_4J:
         fac_b = bnds[tag]
@@ -1249,9 +1333,9 @@ for _n3, _lst3 in FIXED_EXPS_3J.items():
         FIXED_BY_EXP_3J.setdefault(_ex3, []).append((_r3, _j3))
 
 RIGHT_UNKS_3J = [
-    ("vR",    [(2, 1, (0, 0)), (0, 2, (0, 0)), (1, 3, (2, 0))]),
-    ("b32R",  [(2, 3, (0, 0)), (0, 4, (0, 2)), (1, 5, (4, 2))]),
-    ("bmaxR", [(2, 4, (0, 0)), (0, 5, (0, 3)), (1, 6, (5, 3))]),
+    ("vR",   [(2, 1, (0, 0)), (0, 2, (0, 0)), (1, 3, (2, 0))]),
+    ("b32R", [(2, 3, (0, 0)), (0, 4, (0, 2)), (1, 5, (4, 2))]),
+    ("b21R", [(2, 4, (0, 0)), (0, 5, (0, 3)), (1, 6, (5, 3))]),
 ]
 LEFT_UNKS_3J = [
     (2, [(1, -1, (0, 0)), (0, -2, (2, 0)), (2, -3, (2, 4))]),
@@ -1265,7 +1349,7 @@ ALL_EXPS_3J = sorted(
     | {ex for (_, apps) in LEFT_UNKS_3J for (_, _, ex) in apps}
 )
 
-def verify_3jump_Q(wc_r, wc_i, rw_F, uR_p, cL_F, rL_F, ts_F, Us_F, beta_32_F, beta_max_F):
+def verify_3jump_Q(wc_r, wc_i, rw_F, uR_p, cL_F, rL_F, ts_F, Us_F, beta_32_F, beta_21_F):
     z0 = (Fraction(0), Fraction(0))
     t0r, t0i = ts_F[2].get(0, z0)
     t2r, t2i = ts_F[2].get(2, z0)
@@ -1295,7 +1379,7 @@ def verify_3jump_Q(wc_r, wc_i, rw_F, uR_p, cL_F, rL_F, ts_F, Us_F, beta_32_F, be
     bnds = {
         "vR": uR_p["r_hi"] * uR_p["v_max"],
         "b32R": uR_p["r_hi"] * beta_32_F,
-        "bmaxR": uR_p["r_hi"] * beta_max_F,
+        "b21R": uR_p["r_hi"] * beta_21_F,
     }
     for tag, apps in RIGHT_UNKS_3J:
         fac_b = bnds[tag]
@@ -1744,7 +1828,7 @@ def verify_pillar4(cert_dir, p2, coarse_q1, fine_q1, raw_q1_zu2, box2fine, box2c
     doub_leaves = 0
     leaves_4j = 0
     leaves_3j = 0
-    beta_max_F = p2f(sb["beta_max"])
+    beta_21_F = p2f(sb["beta_21"])
     _u_polar_cache = {}
     def get_u_polar_chk(box):
         if box not in _u_polar_cache:
@@ -1761,7 +1845,7 @@ def verify_pillar4(cert_dir, p2, coarse_q1, fine_q1, raw_q1_zu2, box2fine, box2c
         elif t == "leaf":
             assert uR_p is not None and uL_p is not None
             rw_h = rat_upper_sqrt(Fraction(2) * hw * hw)
-            assert verify_4jump_Q(cx, cy, rw_h, uR_p, uL_p, bank_4j[node["w"]], beta_32, beta_max_F), (
+            assert verify_4jump_Q(cx, cy, rw_h, uR_p, uL_p, bank_4j[node["w"]], beta_32, beta_21_F), (
                 f"4-jump leaf fail w=({cx},{cy},hw={hw}) R={boxR} L={boxL} wid={node['w']}"
             )
             doub_leaves += 1
@@ -1815,7 +1899,7 @@ def verify_pillar4(cert_dir, p2, coarse_q1, fine_q1, raw_q1_zu2, box2fine, box2c
             ts_F, Us_F = bank_3j[node["w"]]
             cL_F, rL_F = profs[pL]
             rw_h = rat_upper_sqrt(Fraction(2) * hw * hw)
-            assert verify_3jump_Q(cx, cy, rw_h, uR_p, cL_F, rL_F, ts_F, Us_F, beta_32, beta_max_F), (
+            assert verify_3jump_Q(cx, cy, rw_h, uR_p, cL_F, rL_F, ts_F, Us_F, beta_32, beta_21_F), (
                 f"3-jump leaf fail w=({cx},{cy},hw={hw}) R={boxR} pL={pL} wid={node['w']}"
             )
             doub_leaves += 1
@@ -1852,7 +1936,7 @@ def verify_pillar4(cert_dir, p2, coarse_q1, fine_q1, raw_q1_zu2, box2fine, box2c
             cL5, rL5 = profs[pL]
             if K == 5:
                 cR = dict(cR); cR[5] = (Fraction(0), Fraction(0))
-                rR = dict(rR); rR[5] = (beta_m12 ** 4) * beta_max_F
+                rR = dict(rR); rR[5] = (beta_m12 ** 4) * beta_21_F
                 cL, rL = cL5, rL5
             else:
                 cL = {k: cL5[k] for k in (2, 3, 4)}
@@ -1881,7 +1965,7 @@ def verify_pillar4(cert_dir, p2, coarse_q1, fine_q1, raw_q1_zu2, box2fine, box2c
             cL4 = {k: cL5[k] for k in (2, 3, 4)}
             rL4 = {k: rL5[k] for k in (2, 3, 4)}
             rw_h = rat_upper_sqrt(Fraction(2) * h * h)
-            b5_cap = (beta_m12 ** 4) * beta_max_F
+            b5_cap = (beta_m12 ** 4) * beta_21_F
             for cl_R, sw in zip(kids64, sub64):
                 if cl_R is None:
                     assert sw == -1
@@ -2094,7 +2178,7 @@ def verify_pillar4(cert_dir, p2, coarse_q1, fine_q1, raw_q1_zu2, box2fine, box2c
             cL5, rL5 = profs[pL]
             if K == 5:
                 cR = dict(cR); cR[5] = (Fraction(0), Fraction(0))
-                rR = dict(rR); rR[5] = (beta_m12 ** 4) * beta_max_F
+                rR = dict(rR); rR[5] = (beta_m12 ** 4) * beta_21_F
                 cL, rL = cL5, rL5
             else:
                 cL = {k: cL5[k] for k in (2, 3, 4)}
@@ -2221,7 +2305,7 @@ def verify_pillar4(cert_dir, p2, coarse_q1, fine_q1, raw_q1_zu2, box2fine, box2c
             cL5, rL5 = profs[pL]
             if K == 5:
                 cR = dict(cR); cR[5] = (Fraction(0), Fraction(0))
-                rR = dict(rR); rR[5] = (beta_m12 ** 4) * beta_max_F
+                rR = dict(rR); rR[5] = (beta_m12 ** 4) * beta_21_F
                 cL, rL = cL5, rL5
             else:
                 cL = {k: cL5[k] for k in (2, 3, 4)}
@@ -2250,7 +2334,7 @@ def verify_pillar4(cert_dir, p2, coarse_q1, fine_q1, raw_q1_zu2, box2fine, box2c
             cL5, rL5 = profs["ANY_ND"]
             if K == 5:
                 cR = dict(C0_4); cR[5] = (Fraction(0), Fraction(0))
-                rR = dict(R_ANY_DOUB_4); rR[5] = (beta_m12 ** 4) * beta_max_F
+                rR = dict(R_ANY_DOUB_4); rR[5] = (beta_m12 ** 4) * beta_21_F
                 cL, rL = cL5, rL5
             else:
                 cR, rR = C0_4, R_ANY_DOUB_4
@@ -2753,9 +2837,14 @@ def verify_pillar1_monotone(cert_dir, p2, coarse_q1, st0_boxes, cos96, sin96, si
     assert pm["beta0"] == [121, 200] and pm["gamma0"] == [200, 121]
     sb = p2["summary_bounds"]
     M_gen = p2f(sb["M_non2_gen"])
+    S_uv_gen = p2f(sb["S_uv_gen"])
     b3_main = p2f(sb["b3_main"])
     b4_std = p2f(sb["b4_std"])
     assert p2f(sb["u_13"]) ** 3 < M_gen
+    # Verify Pillar 1 Subcase (iii-a) b(5) q_red = 1 pairs (5,1), (6,1), (7,1) are explicitly certified <= beta_max:
+    alg_A_set = set(tuple(x) for x in p2["Q_universal"]["A_single"]["alg_pairs"])
+    for _s1 in (5, 6, 7):
+        assert (_s1, 1) in alg_A_set, f"Missing Pillar 1 Subcase (iii-a) pair {(_s1, 1)} in Pillar 2 A_single"
 
     pyth28 = [(p2f(u[0]), p2f(u[1])) for u in p2["pyth28"]]
     c28 = p2f(p2["c28"])
@@ -2779,6 +2868,8 @@ def verify_pillar1_monotone(cert_dir, p2, coarse_q1, st0_boxes, cos96, sin96, si
     y_23_cap = p2f(pm["y_23_cap"])
     assert beta_m23_obs <= p2f(pm["beta_m23"])
     assert y_23_cap * y_23_cap >= beta_m23_obs ** 3
+    # Reverse (2, 3) has |u'| <= y_23_cap = 0.37230 < u_G = 9/20 = 0.45, routing it directly into GenA (never GenB)!
+    assert y_23_cap <= Fraction(9, 20), f"rev (2,3) y_23_cap={y_23_cap} must be <= u_G=9/20 to route into GenA"
 
     # Verify all 7 resonant reverse pairs (q <= 5, != (1,2),(1,3)) for B_uv, C_uy, D_uw!
     rev_pairs_all = [(p, q) for q in range(3, 6) for p in range(1, q) if gcd(p, q) == 1 and (p, q) != (1, 3)]
@@ -2804,6 +2895,8 @@ def verify_pillar1_monotone(cert_dir, p2, coarse_q1, st0_boxes, cos96, sin96, si
             if (p, q) in alg_set:
                 dres = resonant_delta_Q(Q_exp, q, p)
                 Sv = GAMMA0 * (L1_u + dres) - 2 * a5
+                if kind == "M":
+                    assert Sv <= S_uv_gen, f"Alg reverse B_uv{(p,q)} S={Sv} > S_uv_gen={S_uv_gen}"
                 bv = (Sv / 2) ** 2 if kind == "M" else (Fraction(4, 27) * Sv ** 3 if kind == "b3" else Fraction(27, 256) * Sv ** 4)
                 assert bv <= target_cap, f"Alg reverse {qname}{(p,q)} exceeded cap"
             else:
@@ -2841,6 +2934,8 @@ def verify_pillar1_monotone(cert_dir, p2, coarse_q1, st0_boxes, cos96, sin96, si
                 if kind == "M" and (p, q) == (2, 3) and y_23_cap < p_max / 2:
                     bv = y_23_cap * (p_max - y_23_cap)
                 else:
+                    if kind == "M":
+                        assert p_max <= S_uv_gen, f"Hard reverse B_uv{(p,q)} S={p_max} > S_uv_gen={S_uv_gen}"
                     bv = (p_max / 2) ** 2 if kind == "M" else ((p_max / 3) ** 3 if kind == "b3" else (p_max / 4) ** 4)
                 assert bv <= target_cap, f"Hard reverse {qname}{(p,q)} exceeded cap"
 
@@ -2860,6 +2955,14 @@ def verify_pillar1_monotone(cert_dir, p2, coarse_q1, st0_boxes, cos96, sin96, si
     assert W_cap * (beta_m12_obs ** 2) < M_gen
     assert (beta_m12_obs ** 4) < p2f(sb["b3_13"])
     assert (beta_m12_obs ** 6) < b4_std
+    # With fine (-1, 2) cap beta_m12_fine <= 0.505891, Subcase (iii-b) lies strictly inside
+    # BOTH GenA and GenB (as well as G_std and ANY_ND), so even when Pillar 4 (4A) splits ANY_ND!
+    beta_m12_fine = p2f(sb["beta_m12_fine"])
+    u_G_F = Fraction(9, 20)
+    assert W_cap * (beta_m12_fine ** 2) <= u_G_F * (S_uv_gen - u_G_F) and W_cap * (beta_m12_fine ** 2) < M_gen
+    assert (beta_m12_fine ** 4) < b3_main
+    assert (beta_m12_fine ** 6) < b4_std
+    assert (beta_m12_fine ** 8) < u_G_F ** 4
 
     max_b2_d = max(cplx_abs_upper(c[0], c[1]) + c[2] for c in coarse_q1)
     max_b3_d = p2f(pm["beta_m12"]) ** 2

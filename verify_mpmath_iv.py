@@ -214,7 +214,30 @@ def verify_mpmath_all(cert_dir="cert"):
         q = e["q"]
         val = ((GAMMA0 * iv.mpf(U_hi) - coeffs[0][0] - coeffs[q][0]) / c28).b
         assert val <= beta_claim + mpmath.mpf("1e-25")
-    print("  [OK] Pillar 2 (Q_4/Q_5 1000-iv positivity, hard_2A, Tripling dir M=192) verified in 35-dps mpmath.iv!", flush=True)
+    # Also verify ALL 99 hard_2A_q1 cells ((2,1), (3,1), (4,1) at M=192 on pyth_fine) in 35-dps mpmath.iv!
+    c_fine_iv = p2iv(p2["c_fine"])
+    q1_caps = {
+        2: p2iv(p2["summary_bounds"]["beta_21"]).b,
+        3: p2iv(p2["summary_bounds"]["beta_31"]).b,
+        4: p2iv(p2["summary_bounds"]["beta_41"]).b,
+    }
+    assert q1_caps[4] <= beta_claim + mpmath.mpf("1e-25")
+    for e in p2["hard_2A_q1"]:
+        coeffs = parse_coeffs_iv(e["coeffs"])
+        ws = [iv.mpf(n) / int(e["w_den"]) for n in e["ws_num"]]
+        U_hi = iv_L1_upper(coeffs, ws, cos192, sin192, sinc192)
+        assert U_hi <= p2iv(e["U"]).b + mpmath.mpf("1e-25")
+        val = ((GAMMA0 * iv.mpf(U_hi) - coeffs[0][0] - coeffs[1][0]) / c_fine_iv).b
+        assert val <= q1_caps[e["s"]] + mpmath.mpf("1e-25")
+    bm12f_cap = p2iv(p2["summary_bounds"]["beta_m12_fine"]).b
+    for e in p2["hard_2A_m12_fine"]:
+        coeffs = parse_coeffs_iv(e["coeffs"])
+        ws = [iv.mpf(n) / int(e["w_den"]) for n in e["ws_num"]]
+        U_hi = iv_L1_upper(coeffs, ws, cos192, sin192, sinc192)
+        assert U_hi <= p2iv(e["U"]).b + mpmath.mpf("1e-25")
+        val = ((GAMMA0 * iv.mpf(U_hi) - coeffs[0][0] - coeffs[2][0]) / c_fine_iv).b
+        assert val <= bm12f_cap + mpmath.mpf("1e-25")
+    print("  [OK] Pillar 2 (Q_4/Q_5 positivity, hard_2A, hard_2A_q1 (2,1)/(3,1)/(4,1) & m12_fine M=192, Tripling dir M=192) verified in 35-dps mpmath.iv!", flush=True)
 
     # 2. Pillar 3 & L=1
     with open(os.path.join(cert_dir, "pillar3_L1.json")) as f:

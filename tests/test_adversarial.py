@@ -82,7 +82,7 @@ def test_ast_zero_float_audit():
 
 def _make_mutated_cert_dir(tmp_path, target_file, mutator):
     cdir = tmp_path / "cert"
-    cdir.mkdir()
+    cdir.mkdir(parents=True, exist_ok=True)
     for fn in ("pillar1_monotone.json", "pillar2.json", "pillar3_L1.json", "pillar4_L2.json", "pillar5_graph.json"):
         src = vzf.resolve_cert_path(CERT_DIR, fn)
         if fn == target_file:
@@ -255,6 +255,64 @@ def test_M14_tampered_4jump_L1_ub_rejected(tmp_path, trig_tables, verified_p2_p3
         assert len(d["bank_4j"]) > 0
         num, den = d["bank_4j"][0]["T2"]["U"]
         d["bank_4j"][0]["T2"]["U"] = [num - den, den]
+    cdir = _make_mutated_cert_dir(tmp_path, "pillar4_L2.json", mut)
+    with pytest.raises(AssertionError):
+        vzf.verify_pillar4(cdir, p2, coarse_q1, fine_q1, raw_q1_zu2, box2fine, box2coarse, uv32_surv, cos96, sin96, sinc96, cos192, sin192, sinc192)
+
+
+def test_M15_q1_counterexamples_covered_and_tampered_beta21_rejected(tmp_path, trig_tables, verified_p2_p3):
+    """Regression control for adversarial audit #1427:
+    Explicit trigonometric polynomials with c(0)=c(1)=1 and ||H||_inf < 200/121 achieve
+    |c(2)| = 0.7001 and |c(3)| = 0.5811 (strictly above beta_max = 0.568035).
+    Confirm beta_21 > 0.7001, beta_31 > 0.5811, beta_41 <= beta_max, and that lowering
+    beta_21 to 0.7000 or dropping a q_red=1 resonant pair is rejected by verify_pillar2."""
+    from fractions import Fraction
+    cos96, sin96, sinc96, cos192, sin192, sinc192 = trig_tables
+    p2 = verified_p2_p3[0]
+    sb = p2["summary_bounds"]
+    beta_21 = vzf.p2f(sb["beta_21"])
+    beta_31 = vzf.p2f(sb["beta_31"])
+    beta_41 = vzf.p2f(sb["beta_41"])
+    beta_max = vzf.p2f(sb["beta_max"])
+    assert beta_21 > Fraction(7001, 10000), f"beta_21={beta_21} fails to cover |c(2)|=0.7001 counterexample"
+    assert beta_31 > Fraction(5811, 10000), f"beta_31={beta_31} fails to cover |c(3)|=0.5811 counterexample"
+    assert beta_41 <= beta_max
+
+    # Lowering beta_21 below the 0.7001 counterexample MUST be rejected
+    cdir1 = _make_mutated_cert_dir(tmp_path / "m15a", "pillar2.json",
+                                   lambda d: d["summary_bounds"].__setitem__("beta_21", [7000, 10000]))
+    with pytest.raises(AssertionError):
+        vzf.verify_pillar2(cdir1, cos96, sin96, sinc96, cos192, sin192, sinc192)
+
+    # Dropping (5, 1) from A_single alg_pairs MUST be rejected
+    def drop_51(d):
+        d["Q_universal"]["A_single"]["alg_pairs"] = [
+            p for p in d["Q_universal"]["A_single"]["alg_pairs"] if tuple(p) != (5, 1)
+        ]
+    cdir2 = _make_mutated_cert_dir(tmp_path / "m15b", "pillar2.json", drop_51)
+    with pytest.raises(AssertionError):
+        vzf.verify_pillar2(cdir2, cos96, sin96, sinc96, cos192, sin192, sinc192)
+
+
+def test_M16_tampered_rev23_y23cap_above_uG_rejected(tmp_path, trig_tables, verified_p2_p3):
+    """Confirm Pillar 1 reverse (2,3) routing to GenA asserts y_23_cap <= u_G = 9/20 = 0.45."""
+    cos96, sin96, sinc96, cos192, sin192, sinc192 = trig_tables
+    p2, _, coarse_q1, _, _, _, _, _ = verified_p2_p3
+    st0_boxes = vzf.verify_pillar5(CERT_DIR, p2, coarse_q1, cos96, sin96, sinc96)
+    cdir = _make_mutated_cert_dir(tmp_path, "pillar1_monotone.json",
+                                  lambda d: d.__setitem__("y_23_cap", [46, 100]))
+    with pytest.raises(AssertionError):
+        vzf.verify_pillar1_monotone(cdir, p2, coarse_q1, st0_boxes, cos96, sin96, sinc96, cos192, sin192, sinc192)
+
+
+def test_M17_tampered_3jump_L1_ub_rejected(tmp_path, trig_tables, verified_p2_p3):
+    """Confirm 3-jump doubling witnesses in pillar4_L2.json are strictly checked."""
+    cos96, sin96, sinc96, cos192, sin192, sinc192 = trig_tables
+    p2, _, coarse_q1, fine_q1, raw_q1_zu2, box2fine, box2coarse, uv32_surv = verified_p2_p3
+    def mut(d):
+        assert len(d["bank_3j"]) > 0
+        num, den = d["bank_3j"][0]["T2"]["U"]
+        d["bank_3j"][0]["T2"]["U"] = [num - den, den]
     cdir = _make_mutated_cert_dir(tmp_path, "pillar4_L2.json", mut)
     with pytest.raises(AssertionError):
         vzf.verify_pillar4(cdir, p2, coarse_q1, fine_q1, raw_q1_zu2, box2fine, box2coarse, uv32_surv, cos96, sin96, sinc96, cos192, sin192, sinc192)

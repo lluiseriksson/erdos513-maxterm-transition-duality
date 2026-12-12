@@ -34,7 +34,7 @@ jobs:
         run: python -u verify_mpmath_iv.py
 
   verify-adversarial:
-    name: AST Audit + 14 Adversarial Mutation Controls
+    name: AST Audit + 17 Adversarial Mutation Controls
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +43,7 @@ jobs:
           python-version: "3.12"
       - name: Install pytest
         run: pip install --no-cache-dir pytest
-      - name: Run AST (0,0,0,0) + 14 negative mutation controls (M01-M14)
+      - name: Run AST (0,0,0,0) + 17 negative mutation controls (M01-M17)
         run: pytest -W error -v -k "not test_full_positive_verification" tests/test_adversarial.py
 
   verify-lean:
